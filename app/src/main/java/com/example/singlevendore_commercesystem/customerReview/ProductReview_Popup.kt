@@ -1,4 +1,4 @@
-package com.example.singlevendore_commercesystem
+package com.example.singlevendore_commercesystem.customerReview
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
