@@ -4,12 +4,14 @@ import android.os.Message
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -26,7 +28,20 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PaymentHistory() {
-    val paymentHistory = listOf("Apple", "Orange", "Banana")
+    val paymentHistory = listOf(
+        "Apple",
+        "Orange",
+        "Banana",
+        "Mango",
+        "Grape",
+        "Pineapple",
+        "Strawberry",
+        "Watermelon",
+        "Peach",
+        "Cherry",
+        "Kiwi",
+        "Pear"
+    )
 
     Scaffold(
         topBar = {
@@ -46,31 +61,25 @@ fun PaymentHistory() {
             modifier = Modifier.padding(innerPadding)
         ) {
             items(paymentHistory) { paymentHistory ->
-                Row(
+                Card(
+                    onClick = { /* TODO: handle click later */ },
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outline
-                        )
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .padding(10.dp)
+                    Row(
+                        modifier = Modifier.padding(16.dp)
                     ) {
-                        Row {
-                            Text(
-                                text = "Date here",
-                                color = Color.Gray,
-                            )
-                        }
-                        Row {
-                            Text(
-                                text = paymentHistory,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        Text(
+                            text = paymentHistory,
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        Text(
+                            text = "(Grand total here)",
+                            modifier = Modifier.padding(vertical = 6.dp)
+                        )
                     }
                 }
             }
