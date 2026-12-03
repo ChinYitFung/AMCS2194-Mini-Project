@@ -1,12 +1,13 @@
-package com.example.singlevendore_commercesystem.ui.customer
+package com.example.singlevendore_commercesystem.customerManagement.data.customerUI
 
+import android.util.Patterns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.example.singlevendore_commercesystem.data.model.Customer
-import com.example.singlevendore_commercesystem.data.model.OrderStatus
-import com.example.singlevendore_commercesystem.data.repository.CustomerRepository
+import com.example.singlevendore_commercesystem.customerManagement.data.model.Customer
+import com.example.singlevendore_commercesystem.customerManagement.data.model.OrderStatus
+import com.example.singlevendore_commercesystem.customerManagement.data.repository.CustomerRepository
 import com.example.singlevendore_commercesystem.util.PasswordUtils
 
 /**
@@ -84,7 +85,7 @@ class CustomerViewModel(
 
         // Decision Box 1: Input valid and complete?
         if (name.isBlank() || email.isBlank() || phoneNumber.isBlank() || address.isBlank() || password.isBlank() ||
-            !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
+            !Patterns.EMAIL_ADDRESS.matcher(email).matches()
         ) {
             // Flowchart Output: Display ERROR message
             errorMessage = "Input invalid or incomplete"

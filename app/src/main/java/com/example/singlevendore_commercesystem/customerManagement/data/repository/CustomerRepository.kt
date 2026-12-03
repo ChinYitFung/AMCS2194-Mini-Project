@@ -1,8 +1,8 @@
-package com.example.singlevendore_commercesystem.data.repository
+package com.example.singlevendore_commercesystem.customerManagement.data.repository
 
-import com.example.singlevendore_commercesystem.data.model.Customer
-import com.example.singlevendore_commercesystem.data.model.Order
-import com.example.singlevendore_commercesystem.data.model.OrderStatus
+import com.example.singlevendore_commercesystem.customerManagement.data.model.Customer
+import com.example.singlevendore_commercesystem.customerManagement.data.model.Order
+import com.example.singlevendore_commercesystem.customerManagement.data.model.OrderStatus
 import com.example.singlevendore_commercesystem.util.PasswordUtils
 
 /**

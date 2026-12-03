@@ -1,4 +1,4 @@
-package com.example.singlevendore_commercesystem.data.model
+package com.example.singlevendore_commercesystem.customerManagement.data.model
 
 /**
  * Order status representing the lifecycle of a customer's order.

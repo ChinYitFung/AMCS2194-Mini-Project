@@ -1,4 +1,4 @@
-package com.example.singlevendore_commercesystem.ui.customer
+package com.example.singlevendore_commercesystem.customerManagement.data.customerUI
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +16,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -46,14 +49,19 @@ import com.example.singlevendore_commercesystem.ui.theme.PrimaryBlue
 import com.example.singlevendore_commercesystem.ui.theme.SingleVendorECommerceSystemTheme
 import com.example.singlevendore_commercesystem.ui.theme.SuccessGreen
 
+/**
+ * Screen matching Flowchart 1: Register Account
+ */
 @Composable
-fun SignInScreen(
+fun RegisterAccountScreen(
     viewModel: CustomerViewModel = CustomerViewModel(),
-    onSignInSuccess: () -> Unit = {},
-    onNavigateToRegister: () -> Unit = {}
+    onNavigateToLoginOrProfile: () -> Unit = {}
 ) {
-    var email by remember { mutableStateOf("john@example.com") }
-    var password by remember { mutableStateOf("password123") }
+    var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var phoneNumber by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
 
     val scrollState = rememberScrollState()
 
@@ -66,25 +74,26 @@ fun SignInScreen(
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
+            // Title matching Flowchart
             Text(
-                text = "Welcome to SVECS",
+                text = "Register Account",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
 
             Text(
-                text = "Sign in to access your Customer Account",
+                text = "Display registration form",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                modifier = Modifier.padding(top = 4.dp, bottom = 28.dp)
+                modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
             )
 
+            // Registration Form Card (My-Shop Style)
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -92,20 +101,25 @@ fun SignInScreen(
                 elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
             ) {
                 Column(
-                    modifier = Modifier.padding(24.dp),
+                    modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Text(
-                        text = "Customer Sign In",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                    // Name Field
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text("Name") },
+                        leadingIcon = { Icon(Icons.Default.Person, contentDescription = "Name") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
                     )
 
-                    // Email Input
+                    // Email Field
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
-                        label = { Text("Email Address") },
+                        label = { Text("Email") },
                         leadingIcon = { Icon(Icons.Default.Email, contentDescription = "Email") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         modifier = Modifier.fillMaxWidth(),
@@ -113,7 +127,31 @@ fun SignInScreen(
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
                     )
 
-                    // Password Input
+                    // Phone Number Field
+                    OutlinedTextField(
+                        value = phoneNumber,
+                        onValueChange = { phoneNumber = it },
+                        label = { Text("Phone Number") },
+                        leadingIcon = { Icon(Icons.Default.Phone, contentDescription = "Phone") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
+                    )
+
+                    // Address Field
+                    OutlinedTextField(
+                        value = address,
+                        onValueChange = { address = it },
+                        label = { Text("Address") },
+                        leadingIcon = { Icon(Icons.Default.Home, contentDescription = "Address") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue),
+                        minLines = 2
+                    )
+
+                    // Password Field
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
@@ -126,7 +164,7 @@ fun SignInScreen(
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
                     )
 
-                    // Error Banner
+                    // Error Message Banner (Matching Flowchart ERROR messages)
                     viewModel.errorMessage?.let { msg ->
                         Box(
                             modifier = Modifier
@@ -143,7 +181,7 @@ fun SignInScreen(
                         }
                     }
 
-                    // Success Banner
+                    // Success Message Banner (Matching Flowchart Success message)
                     viewModel.successMessage?.let { msg ->
                         Box(
                             modifier = Modifier
@@ -160,13 +198,16 @@ fun SignInScreen(
                         }
                     }
 
-                    // Sign In Button
+                    // Submit Register Button
                     Button(
                         onClick = {
-                            viewModel.signIn(
+                            viewModel.registerAccount(
+                                name = name,
                                 email = email,
+                                phoneNumber = phoneNumber,
+                                address = address,
                                 password = password,
-                                onSuccess = onSignInSuccess
+                                onSuccess = onNavigateToLoginOrProfile
                             )
                         },
                         modifier = Modifier
@@ -176,7 +217,7 @@ fun SignInScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
                     ) {
                         Text(
-                            text = "Sign In",
+                            text = "Register Account",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -184,15 +225,13 @@ fun SignInScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Navigation to Register Screen
             Row(
+                modifier = Modifier.padding(top = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Don't have an account? ")
-                TextButton(onClick = onNavigateToRegister) {
-                    Text("Register Here", fontWeight = FontWeight.Bold)
+                Text("Already have an account? ")
+                TextButton(onClick = onNavigateToLoginOrProfile) {
+                    Text("Go to Profile", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -201,8 +240,8 @@ fun SignInScreen(
 
 @Preview(showBackground = true)
 @Composable
-fun SignInScreenPreview() {
+fun RegisterAccountScreenPreview() {
     SingleVendorECommerceSystemTheme {
-        SignInScreen()
+        RegisterAccountScreen()
     }
 }
