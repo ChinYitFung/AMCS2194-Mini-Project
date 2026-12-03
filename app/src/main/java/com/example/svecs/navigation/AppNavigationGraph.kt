@@ -1,0 +1,93 @@
+package com.example.svecs.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.svecs.catalogue.screen.customer.HomeScreen
+import com.example.svecs.catalogue.screen.customer.ProductScreen
+import com.example.svecs.catalogue.screen.customer.SearchResultScreen
+import com.example.svecs.catalogue.screen.customer.SearchScreen
+import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
+
+@Composable
+fun AppNavigationGraph() {
+    val navController = rememberNavController()
+    NavHost(
+        navController = navController,
+        startDestination = "Home"
+    ) {
+        composable("Home") {
+            HomeScreen(navController)
+        }
+        composable("Search") {
+            SearchScreen(navController)
+        }
+        /*
+        * Note:
+        * - '/' means that the arguments must be passed and cannot be null
+        * - java.lang.IllegalArgumentException: integer does not allow nullable values
+        * */
+        composable(
+            route = "SearchResultScreen?searchCriteria={searchCriteria}&categoryId={categoryId}/{findPromotion}",
+            arguments = listOf(
+                navArgument("searchCriteria") {
+                    type = NavType.StringType
+                    nullable = true
+                },
+                navArgument("categoryId") {
+                    defaultValue = 0
+                    type = NavType.IntType
+                },
+                navArgument("findPromotion") {
+                    type = NavType.BoolType
+                }
+            )) { backStackEntry ->
+            // Gets the arguments
+            val args = backStackEntry.arguments
+
+            SearchResultScreen(
+                navController = navController,
+                searchCriteria = args?.getString("searchCriteria"),
+                categoryId = args?.getInt("categoryId"),
+                findPromotion = args?.getBoolean("findPromotion") ?: false
+            )
+        }
+        composable(
+            route = "ProductScreen/{productId}",
+            arguments = listOf(
+                navArgument("productId") {
+                    type = NavType.IntType
+                }
+            )
+        ) {
+            backStackEntry ->
+            // Gets the arguments
+            val args = backStackEntry.arguments
+
+            ProductScreen(
+                navController = navController,
+                productId = args?.getInt("productId") ?: 0
+            )
+        }
+    }
+}
+
+// For previews
+@Preview(showBackground = true, name = "App navigation graph (Light theme)")
+@Composable
+fun Preview_AppNavigationGraph_LightTheme() {
+    SingleVendorECommerceSystemTheme {
+        AppNavigationGraph()
+    }
+}
+@Preview(showBackground = true, name = "App navigation graph (Dark theme)")
+@Composable
+fun Preview_AppNavigationGraph_DarkTheme() {
+    SingleVendorECommerceSystemTheme(darkTheme = true) {
+        AppNavigationGraph()
+    }
+}
