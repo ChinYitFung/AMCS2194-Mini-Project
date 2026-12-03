@@ -1,4 +1,4 @@
-package com.example.singlevendore_commercesystem.customerReview
+package com.example.svecs.customerReview
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.singlevendore_commercesystem.ui.theme.SingleVendorECommerceSystemTheme
+import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 
 @Composable
 fun ProductReviewPopup(

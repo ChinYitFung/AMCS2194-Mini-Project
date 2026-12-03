@@ -1,6 +1,5 @@
-package com.example.singlevendore_commercesystem.ui.theme
+package com.example.svecs.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

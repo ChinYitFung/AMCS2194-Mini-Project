@@ -1,4 +1,4 @@
-package com.example.singlevendore_commercesystem.payment
+package com.example.svecs.payment
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,7 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import com.example.singlevendore_commercesystem.UserRole
+import com.example.svecs.UserRole
 
 
 @OptIn(ExperimentalMaterial3Api::class)
