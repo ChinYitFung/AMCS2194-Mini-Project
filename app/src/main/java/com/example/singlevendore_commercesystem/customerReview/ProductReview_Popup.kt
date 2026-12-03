@@ -141,11 +141,14 @@ fun ProductReviewCard(
     }
 }
 
-@Preview(showBackground = true)
+@Preview
 @Composable
 fun ProductReviewPopupPreview() {
     SingleVendorECommerceSystemTheme {
-        Surface(modifier = Modifier.padding(16.dp)) {
+        Surface(
+            modifier = Modifier.padding(16.dp),
+            color = Color.Transparent
+        ) {
             ProductReviewCard()
         }
     }

@@ -2,7 +2,10 @@ package com.example.singlevendore_commercesystem.payment
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -15,14 +18,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import com.example.singlevendore_commercesystem.UserRole
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReceiptDetails() {
-    val paymentDetails = listOf("Item", "Quantity", "Payment\nMethod ", "Subtotal ", "SST ", "Date ", "Time ", "Status ", "Admin Remarks ")
-
+fun ReceiptDetails(
+    userRole: UserRole = UserRole.ADMIN
+) {
+    val paymentDetails = listOf("Item", "Quantity", "Payment\nMethod ", "Subtotal ", "SST ", "Date ", "Time ", "Status ")
+    var remark by remember { mutableStateOf("") }
+    
     Scaffold(
         topBar = {
             TopAppBar(
@@ -62,6 +74,40 @@ fun ReceiptDetails() {
                         text = detail,
                         style = MaterialTheme.typography.titleMedium,
                     )
+                }
+            }
+            HorizontalDivider(
+                color = Color.LightGray,
+                thickness = 1.dp
+            )
+            Column(
+                modifier = Modifier
+                    .padding(
+                        vertical = 10.dp,
+                        horizontal = 15.dp
+                    )
+            ) {
+                Text(
+                    text = "Admin Remark ",
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                if (userRole == UserRole.ADMIN) {
+                    OutlinedTextField(
+                        value = remark,
+                        onValueChange = { remark = it },
+                        modifier = Modifier
+                            .padding(
+                                vertical = 10.dp,
+                                horizontal = 0.dp
+                            )
+                            .fillMaxWidth(),
+                        placeholder = { Text("Enter Remark") },
+                        minLines = 3,
+                        maxLines = 8
+                    )
+                } else {
+                    Text("No remark yet")
                 }
             }
         }
