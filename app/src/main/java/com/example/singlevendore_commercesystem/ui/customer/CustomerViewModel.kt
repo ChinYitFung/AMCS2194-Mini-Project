@@ -72,9 +72,6 @@ class CustomerViewModel(
         clearMessages()
     }
 
-    /**
-     * Flowchart: Register Account
-     */
     fun registerAccount(
         name: String,
         email: String,
