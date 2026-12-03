@@ -3,9 +3,9 @@ package com.example.singlevendore_commercesystem.payment
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -18,6 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +32,7 @@ import com.example.singlevendore_commercesystem.UserRole
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReceiptDetails(
-    userRole: UserRole = UserRole.ADMIN
+    userRole: UserRole = UserRole.CUSTOMER
 ) {
     val paymentDetails = listOf("Item", "Quantity", "Payment\nMethod ", "Subtotal ", "SST ", "Date ", "Time ", "Status ")
     var remark by remember { mutableStateOf("") }
@@ -42,8 +44,13 @@ fun ReceiptDetails(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.primary
                 ),
-                title = {
-                    Text("Details")
+                title = { Text("Details") },
+                navigationIcon = {
+                    IconButton(
+                        onClick = { /*TODO*/ }
+                    ) {
+                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
                 }
             )
         }
