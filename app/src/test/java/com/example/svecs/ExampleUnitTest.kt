@@ -1,4 +1,4 @@
-package com.example.singlevendore_commercesystem
+package com.example.svecs
 
 import org.junit.Test
 

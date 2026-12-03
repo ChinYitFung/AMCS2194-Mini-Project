@@ -1,4 +1,4 @@
-package com.example.singlevendore_commercesystem.ui.theme
+package com.example.svecs.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

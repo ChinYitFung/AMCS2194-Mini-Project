@@ -1,9 +1,9 @@
-package com.example.singlevendore_commercesystem.customerManagement.data.repository
+package com.example.svecs.customerManagement.customerManagement.repository
 
-import com.example.singlevendore_commercesystem.customerManagement.data.model.Customer
-import com.example.singlevendore_commercesystem.customerManagement.data.model.Order
-import com.example.singlevendore_commercesystem.customerManagement.data.model.OrderStatus
-import com.example.singlevendore_commercesystem.util.PasswordUtils
+import com.example.svecs.customerManagement.customerManagement.model.Customer
+import com.example.svecs.customerManagement.customerManagement.model.Order
+import com.example.svecs.customerManagement.customerManagement.model.OrderStatus
+import com.example.svecs.util.PasswordUtils
 
 /**
  * Repository performing database statements on Customer table and Order table
@@ -115,7 +115,7 @@ class CustomerRepository {
      */
     fun clearActiveOrders(customerID: String) {
         orderTable.removeIf { 
-            it.customerID == customerID && it.status in setOf(OrderStatus.PENDING, OrderStatus.PREPARING, OrderStatus.ON_THE_WAY) 
+            it.customerID == customerID && it.status in setOf(OrderStatus.PENDING, OrderStatus.PREPARING, OrderStatus.ON_THE_WAY)
         }
     }
 

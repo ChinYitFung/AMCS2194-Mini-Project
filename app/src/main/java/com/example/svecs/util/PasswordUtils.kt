@@ -1,4 +1,4 @@
-package com.example.singlevendore_commercesystem.util
+package com.example.svecs.util
 
 import java.security.MessageDigest
 

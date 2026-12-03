@@ -1,14 +1,14 @@
-package com.example.singlevendore_commercesystem.customerManagement.data.customerUI
+package com.example.svecs.customerManagement.customerManagement.customerUI
 
 import android.util.Patterns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.example.singlevendore_commercesystem.customerManagement.data.model.Customer
-import com.example.singlevendore_commercesystem.customerManagement.data.model.OrderStatus
-import com.example.singlevendore_commercesystem.customerManagement.data.repository.CustomerRepository
-import com.example.singlevendore_commercesystem.util.PasswordUtils
+import com.example.svecs.customerManagement.customerManagement.model.Customer
+import com.example.svecs.customerManagement.customerManagement.model.OrderStatus
+import com.example.svecs.customerManagement.customerManagement.repository.CustomerRepository
+import com.example.svecs.util.PasswordUtils
 
 /**
  * ViewModel managing the Customer Module logic matching the Flowcharts and SignIn authentication.

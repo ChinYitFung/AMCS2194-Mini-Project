@@ -1,4 +1,4 @@
-package com.example.singlevendore_commercesystem
+package com.example.svecs
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4

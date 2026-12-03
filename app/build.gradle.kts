@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.singlevendore_commercesystem"
+    namespace = "com.example.svecs"
     compileSdk = 37
 
     defaultConfig {

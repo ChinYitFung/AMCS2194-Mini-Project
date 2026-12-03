@@ -1,4 +1,4 @@
-package com.example.singlevendore_commercesystem.customerManagement.data.customerUI
+package com.example.svecs.customerManagement.customerManagement.customerUI
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -51,10 +51,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.singlevendore_commercesystem.ui.theme.ErrorRed
-import com.example.singlevendore_commercesystem.ui.theme.PrimaryBlue
-import com.example.singlevendore_commercesystem.ui.theme.SingleVendorECommerceSystemTheme
-import com.example.singlevendore_commercesystem.ui.theme.SuccessGreen
+import com.example.svecs.ui.theme.ErrorRed
+import com.example.svecs.ui.theme.PrimaryBlue
+import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
+import com.example.svecs.ui.theme.SuccessGreen
 
 /**
  * Screen matching Flowcharts 2 & 3:
