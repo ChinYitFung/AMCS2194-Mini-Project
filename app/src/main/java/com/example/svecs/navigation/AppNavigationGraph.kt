@@ -75,7 +75,7 @@ fun AppNavigationGraph() {
             )
         }
         composable(route = "History") {
-            PaymentHistory()
+            PaymentHistory(navController)
         }
         composable(route = "Dashboard") {
             //DashboardScreen()
