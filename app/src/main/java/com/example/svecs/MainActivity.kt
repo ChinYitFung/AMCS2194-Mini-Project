@@ -30,6 +30,7 @@ import com.example.svecs.customerManagement.customerManagement.customerUI.Custom
 import com.example.svecs.customerManagement.customerManagement.customerUI.RegisterAccountScreen
 import com.example.svecs.customerManagement.customerManagement.customerUI.SignInScreen
 import com.example.svecs.customerReview.ProductReviewCard
+import com.example.svecs.navigation.AppNavigationGraph
 import com.example.svecs.payment.PaymentHistory
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 
@@ -77,54 +78,55 @@ fun MainAppScreen() {
             )
         }
     } else {
-        // --- MAIN APP FLOW (After successful SignIn) ---
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            bottomBar = {
-                NavigationBar {
-                    NavigationBarItem(
-                        selected = mainTabState == 0,
-                        onClick = { mainTabState = 0 },
-                        icon = { Icon(Icons.Default.Person, contentDescription = "Profile") },
-                        label = { Text("Profile") }
-                    )
-                    NavigationBarItem(
-                        selected = mainTabState == 1,
-                        onClick = { mainTabState = 1 },
-                        icon = { Icon(Icons.Default.Payment, contentDescription = "Payment") },
-                        label = { Text("Payment") }
-                    )
-                    NavigationBarItem(
-                        selected = mainTabState == 2,
-                        onClick = { mainTabState = 2 },
-                        icon = { Icon(Icons.Default.RateReview, contentDescription = "Review") },
-                        label = { Text("Review") }
-                    )
-                }
-            }
-        ) { innerPadding ->
-            Surface(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                color = MaterialTheme.colorScheme.background
-            ) {
-                when (mainTabState) {
-                    0 -> CustomerProfileScreen(
-                        viewModel = customerViewModel,
-                        onNavigateToRegister = {
-                            authScreenState = 1
-                        },
-                        onNavigateToSignIn = {
-                            authScreenState = 0
-                        }
-                    )
-                    1 -> PaymentHistory()
-                    2 -> Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-                        ProductReviewCard()
-                    }
-                }
-            }
-        }
+        AppNavigationGraph()
+        // --- OLD MAIN APP FLOW (After successful SignIn) ---
+//        Scaffold(
+//            modifier = Modifier.fillMaxSize(),
+//            bottomBar = {
+//                NavigationBar {
+//                    NavigationBarItem(
+//                        selected = mainTabState == 0,
+//                        onClick = { mainTabState = 0 },
+//                        icon = { Icon(Icons.Default.Person, contentDescription = "Profile") },
+//                        label = { Text("Profile") }
+//                    )
+//                    NavigationBarItem(
+//                        selected = mainTabState == 1,
+//                        onClick = { mainTabState = 1 },
+//                        icon = { Icon(Icons.Default.Payment, contentDescription = "Payment") },
+//                        label = { Text("Payment") }
+//                    )
+//                    NavigationBarItem(
+//                        selected = mainTabState == 2,
+//                        onClick = { mainTabState = 2 },
+//                        icon = { Icon(Icons.Default.RateReview, contentDescription = "Review") },
+//                        label = { Text("Review") }
+//                    )
+//                }
+//            }
+//        ) { innerPadding ->
+//            Surface(
+//                modifier = Modifier
+//                    .fillMaxSize()
+//                    .padding(innerPadding),
+//                color = MaterialTheme.colorScheme.background
+//            ) {
+//                when (mainTabState) {
+//                    0 -> CustomerProfileScreen(
+//                        viewModel = customerViewModel,
+//                        onNavigateToRegister = {
+//                            authScreenState = 1
+//                        },
+//                        onNavigateToSignIn = {
+//                            authScreenState = 0
+//                        }
+//                    )
+//                    1 -> PaymentHistory()
+//                    2 -> Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+//                        ProductReviewCard()
+//                    }
+//                }
+//            }
+//        }
     }
 }

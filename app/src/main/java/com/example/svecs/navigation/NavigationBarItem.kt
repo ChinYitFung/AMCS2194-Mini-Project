@@ -6,5 +6,7 @@ enum class NavigationBarItem(val icon: Int, val label: String, val route: String
     HOME(icon = R.drawable.outline_home_24, label = "Home", route = "Home"),
     SEARCH(icon = R.drawable.outline_search_24, label = "Search", route = "Search"),
     ORDERS(icon = R.drawable.outline_package_2_24, label = "Orders", route = ""),
-    PROFILE(icon = R.drawable.outline_account_circle_24, label = "Profile", route = "")
+    PROFILE(icon = R.drawable.outline_account_circle_24, label = "Profile", route = ""),
+    HISTORY(icon = android.R.drawable.ic_menu_help, label = "History", route = ""),
+    Dashboard(icon = android.R.drawable.ic_menu_help, label = "Dashboard", route = "")
 }

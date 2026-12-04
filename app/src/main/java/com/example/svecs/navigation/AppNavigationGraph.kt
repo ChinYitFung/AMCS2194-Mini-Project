@@ -11,6 +11,7 @@ import com.example.svecs.catalogue.screen.customer.HomeScreen
 import com.example.svecs.catalogue.screen.customer.ProductScreen
 import com.example.svecs.catalogue.screen.customer.SearchResultScreen
 import com.example.svecs.catalogue.screen.customer.SearchScreen
+import com.example.svecs.payment.PaymentHistory
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 
 @Composable
@@ -72,6 +73,12 @@ fun AppNavigationGraph() {
                 navController = navController,
                 productId = args?.getInt("productId") ?: 0
             )
+        }
+        composable(route = "History") {
+            PaymentHistory()
+        }
+        composable(route = "Dashboard") {
+            //DashboardScreen()
         }
     }
 }
