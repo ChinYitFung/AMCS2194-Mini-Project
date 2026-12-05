@@ -4,34 +4,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Payment
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.RateReview
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.example.svecs.customerManagement.customerManagement.customerUI.CustomerProfileScreen
 import com.example.svecs.customerManagement.customerManagement.customerUI.CustomerViewModel
 import com.example.svecs.customerManagement.customerManagement.customerUI.RegisterAccountScreen
 import com.example.svecs.customerManagement.customerManagement.customerUI.SignInScreen
-import com.example.svecs.customerReview.ProductReviewCard
 import com.example.svecs.navigation.AppNavigationGraph
-import com.example.svecs.payment.PaymentHistory
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 
 class MainActivity : ComponentActivity() {
