@@ -80,7 +80,10 @@ fun AppNavigationGraph() {
         }
         composable(route = "History") {
 //            PaymentHistory(navController)
-            ReceiptDetails_Test(onNavigateToReceiptDetails = {navController.navigate("ReceiptDetails")})
+            ReceiptDetails_Test(
+                onNavigateToReceiptDetails = {navController.navigate("ReceiptDetails")},
+                navController = navController
+            )
         }
         composable(route = "ReceiptDetails") {
             ReceiptDetails(userRole = CUSTOMER, navController = navController)

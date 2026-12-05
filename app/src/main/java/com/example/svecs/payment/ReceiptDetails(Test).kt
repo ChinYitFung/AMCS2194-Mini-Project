@@ -1,5 +1,6 @@
 package com.example.svecs.payment
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,7 +39,8 @@ import com.example.svecs.payment.model.Receipt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReceiptDetails_Test(
-    onNavigateToReceiptDetails: () -> Unit
+    onNavigateToReceiptDetails: () -> Unit,
+    navController : NavHostController
 ) {
     val supabaseUrl = stringResource(R.string.supabase_db_name)
     val supabaseKey = stringResource(R.string.supabase_db_key)
@@ -51,7 +54,12 @@ fun ReceiptDetails_Test(
     }
 
     if (isLoading) {
-        CircularProgressIndicator(modifier = Modifier.padding(32.dp))
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
     } else {
         Scaffold(
             topBar = {
@@ -68,7 +76,7 @@ fun ReceiptDetails_Test(
             },
             bottomBar = {
                 AppBottomBar(
-                    navController = rememberNavController(),
+                    navController = navController,
                     selectedDestination = NavigationBarItem.HISTORY
                 )
             }
@@ -102,5 +110,5 @@ fun ReceiptDetails_Test(
 @Preview
 @Composable
 fun RHS_Preview() {
-    ReceiptDetails_Test(onNavigateToReceiptDetails = {})
+    ReceiptDetails_Test(onNavigateToReceiptDetails = {}, rememberNavController())
 }
