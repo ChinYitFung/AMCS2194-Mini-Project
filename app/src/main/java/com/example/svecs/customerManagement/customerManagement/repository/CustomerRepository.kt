@@ -1,91 +1,108 @@
 package com.example.svecs.customerManagement.customerManagement.repository
 
-import com.example.svecs.customerManagement.customerManagement.model.Customer
+import com.example.svecs.UserRole
 import com.example.svecs.customerManagement.customerManagement.model.Order
 import com.example.svecs.customerManagement.customerManagement.model.OrderStatus
+import com.example.svecs.customerManagement.customerManagement.model.User
 import com.example.svecs.util.PasswordUtils
+import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.postgrest.Postgrest
+import io.github.jan.supabase.postgrest.from
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-/**
- * Repository performing database statements on Customer table and Order table
- * as specified in the Flowchart.
- */
 class CustomerRepository {
 
-    // Simulated Customer Table
-    private val customerTable = mutableListOf<Customer>()
+    // Supabase Client initialized with tokens from tokens.xml
+    private val supabase = createSupabaseClient(
+        supabaseUrl = "https://bcfuqqptgklyjbmsvuyj.supabase.co",
+        supabaseKey = "sb_publishable_Rl-39VgpRvv8yCobcU-mcw_dMN-CkoH"
+    ) {
+        install(Postgrest)
+    }
 
-    // Simulated Order Table
-    private val orderTable = mutableListOf<Order>()
+    // Local fallback/cache table for orders
+    private val localOrderTable = mutableListOf<Order>()
 
     init {
-        // Mock data for initial testing
-        val mockCustomer = Customer(
-            customerID = "CUST_001",
-            name = "John Doe",
-            email = "john@example.com",
-            phoneNumber = "012-3456789",
-            address = "123 Main Street, Kuala Lumpur",
-            passwordHash = PasswordUtils.hashPassword("password123")
-        )
-        customerTable.add(mockCustomer)
-
-        // Mock orders for test
-        orderTable.add(
+        // Mock sample completed order for initial test
+        localOrderTable.add(
             Order(
                 orderID = "ORD_101",
-                customerID = "CUST_001",
+                customerID = "1",
                 status = OrderStatus.COMPLETED,
                 totalAmount = 99.90
             )
         )
     }
 
-    /**
-     * Flowchart: Fetch customer from Customer table where email = email
-     */
-    fun fetchCustomerByEmail(email: String): Customer? {
-        return customerTable.find { it.email.equals(email, ignoreCase = true) }
-    }
-
-    /**
-     * Flowchart: Fetch customer from Customer table where customerID = customerID
-     */
-    fun fetchCustomerByID(customerID: String): Customer? {
-        return customerTable.find { it.customerID == customerID }
-    }
-
-    /**
-     * Flowchart: Insert new customer record into Customer table
-     */
-    fun insertCustomerRecord(customer: Customer): Boolean {
-        if (fetchCustomerByEmail(customer.email) != null) {
-            return false // Email already exists
+    suspend fun fetchCustomerByEmail(email: String): User.Customer? = withContext(Dispatchers.IO) {
+        try {
+            val list = supabase.from("Customer").select {
+                filter {
+                    eq("emailAddress", email.trim())
+                }
+            }.decodeList<User.Customer>()
+            list.firstOrNull()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
         }
-        return customerTable.add(customer)
     }
 
-    /**
-     * Flowchart: Update customer record in Customer table
-     */
-    fun updateCustomerRecord(updatedCustomer: Customer): Boolean {
-        val index = customerTable.indexOfFirst { it.customerID == updatedCustomer.customerID }
-        if (index != -1) {
-            customerTable[index] = updatedCustomer
-            return true
+    suspend fun fetchCustomerByID(id: Int): User.Customer? = withContext(Dispatchers.IO) {
+        try {
+            val list = supabase.from("Customer").select {
+                filter {
+                    eq("customerId", id)
+                }
+            }.decodeList<User.Customer>()
+            list.firstOrNull()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
         }
-        return false
     }
 
-    /**
-     * Flowchart: Fetch order from Order table where customerID = customerID
-     */
+    suspend fun insertCustomerRecord(customer: User.Customer): Boolean = withContext(Dispatchers.IO) {
+        try {
+            // Check if email already exists in Supabase
+            if (fetchCustomerByEmail(customer.emailAddress) != null) {
+                return@withContext false
+            }
+            supabase.from("Customer").insert(customer)
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    suspend fun updateCustomerRecord(updatedCustomer: User.Customer): Boolean = withContext(Dispatchers.IO) {
+        try {
+            supabase.from("Customer").update(
+                mapOf(
+                    "customerName" to updatedCustomer.customerName,
+                    "telephoneNumber" to updatedCustomer.telephoneNumber,
+                    "customerAddress" to updatedCustomer.customerAddress,
+                    "password" to updatedCustomer.password
+                )
+            ) {
+                filter {
+                    eq("customerId", updatedCustomer.customerId)
+                }
+            }
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
     fun fetchOrdersByCustomerID(customerID: String): List<Order> {
-        return orderTable.filter { it.customerID == customerID }
+        return localOrderTable.filter { it.customerID == customerID }
     }
 
-    /**
-     * Flowchart: Any order with status Pending, Preparing or On the way?
-     */
     fun hasActiveOrders(customerID: String): Boolean {
         val activeStatuses = setOf(
             OrderStatus.PENDING,
@@ -100,7 +117,7 @@ class CustomerRepository {
      * Helper function to add a sample active order for testing delete restriction
      */
     fun addSampleActiveOrder(customerID: String, status: OrderStatus = OrderStatus.PENDING) {
-        orderTable.add(
+        localOrderTable.add(
             Order(
                 orderID = "ORD_${System.currentTimeMillis()}",
                 customerID = customerID,
@@ -114,19 +131,25 @@ class CustomerRepository {
      * Helper function to clear active orders for testing allowed deletion
      */
     fun clearActiveOrders(customerID: String) {
-        orderTable.removeIf { 
+        localOrderTable.removeIf { 
             it.customerID == customerID && it.status in setOf(OrderStatus.PENDING, OrderStatus.PREPARING, OrderStatus.ON_THE_WAY)
         }
     }
 
-    /**
-     * Flowchart: Delete customer record from Customer table
-     */
-    fun deleteCustomerRecord(customerID: String): Boolean {
-        // Enforce business constraint from flowchart
-        if (hasActiveOrders(customerID)) {
-            return false
+    suspend fun deleteCustomerRecord(customerID: Int): Boolean = withContext(Dispatchers.IO) {
+        try {
+            if (hasActiveOrders(customerID.toString())) {
+                return@withContext false
+            }
+            supabase.from("Customer").delete {
+                filter {
+                    eq("customerId", customerID)
+                }
+            }
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
         }
-        return customerTable.removeIf { it.customerID == customerID }
     }
 }

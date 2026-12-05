@@ -5,28 +5,35 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.example.svecs.customerManagement.customerManagement.model.Customer
+import androidx.lifecycle.viewModelScope
+import com.example.svecs.UserRole
 import com.example.svecs.customerManagement.customerManagement.model.OrderStatus
+import com.example.svecs.customerManagement.customerManagement.model.User
 import com.example.svecs.customerManagement.customerManagement.repository.CustomerRepository
 import com.example.svecs.util.PasswordUtils
+import kotlinx.coroutines.launch
 
-/**
- * ViewModel managing the Customer Module logic matching the Flowcharts and SignIn authentication.
- */
 class CustomerViewModel(
     val repository: CustomerRepository = CustomerRepository()
 ) : ViewModel() {
 
     // Current logged in customer profile
-    var currentCustomer by mutableStateOf<Customer?>(null)
+    var currentCustomer by mutableStateOf<User.Customer?>(null)
         private set
 
     var isLoggedIn by mutableStateOf(false)
         private set
 
-    // UI state messages directly matching flowchart decision outputs
     var errorMessage by mutableStateOf<String?>(null)
     var successMessage by mutableStateOf<String?>(null)
+
+    // Per-field granular error messages for Registration Form
+    var nameError by mutableStateOf<String?>(null)
+    var emailError by mutableStateOf<String?>(null)
+    var phoneError by mutableStateOf<String?>(null)
+    var addressError by mutableStateOf<String?>(null)
+    var passwordError by mutableStateOf<String?>(null)
+    var confirmPasswordError by mutableStateOf<String?>(null)
 
     // Delete confirmation dialog state
     var showDeleteConfirmationDialog by mutableStateOf(false)
@@ -34,10 +41,16 @@ class CustomerViewModel(
     fun clearMessages() {
         errorMessage = null
         successMessage = null
+        nameError = null
+        emailError = null
+        phoneError = null
+        addressError = null
+        passwordError = null
+        confirmPasswordError = null
     }
 
     /**
-     * Sign In logic: Verifies email & hashed password
+     * Sign In
      */
     fun signIn(
         email: String,
@@ -51,21 +64,28 @@ class CustomerViewModel(
             return
         }
 
-        // Fetch customer record by email
-        val customer = repository.fetchCustomerByEmail(email)
+        viewModelScope.launch {
+            val customer = repository.fetchCustomerByEmail(email)
 
-        if (customer != null && PasswordUtils.hashPassword(password) == customer.passwordHash) {
-            currentCustomer = customer
-            isLoggedIn = true
-            successMessage = "Signed in successfully"
-            onSuccess()
-        } else {
-            errorMessage = "Invalid email or password"
+            if (customer != null) {
+                val hashedInputPassword = PasswordUtils.hashPassword(password)
+                // Match hashed or plain password for Supabase existing test accounts
+                if (customer.password == hashedInputPassword || customer.password == password) {
+                    currentCustomer = customer
+                    isLoggedIn = true
+                    successMessage = "Signed in successfully"
+                    onSuccess()
+                } else {
+                    errorMessage = "Invalid email or password"
+                }
+            } else {
+                errorMessage = "Invalid email or password"
+            }
         }
     }
 
     /**
-     * Sign Out logic
+     * Sign Out
      */
     fun signOut() {
         currentCustomer = null
@@ -73,62 +93,98 @@ class CustomerViewModel(
         clearMessages()
     }
 
+    /**
+     * Register Account
+     */
     fun registerAccount(
         name: String,
         email: String,
         phoneNumber: String,
         address: String,
         password: String,
+        confirmPassword: String,
         onSuccess: () -> Unit
     ) {
         clearMessages()
 
-        // Decision Box 1: Input valid and complete?
-        if (name.isBlank() || email.isBlank() || phoneNumber.isBlank() || address.isBlank() || password.isBlank() ||
-            !Patterns.EMAIL_ADDRESS.matcher(email).matches()
-        ) {
-            // Flowchart Output: Display ERROR message
+        var hasError = false
+
+        if (name.isBlank()) {
+            nameError = "Name is required"
+            hasError = true
+        }
+
+        if (email.isBlank()) {
+            emailError = "Email is required"
+            hasError = true
+        } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            emailError = "Invalid email format"
+            hasError = true
+        }
+
+        if (phoneNumber.isBlank()) {
+            phoneError = "Phone number is required"
+            hasError = true
+        }
+
+        if (address.isBlank()) {
+            addressError = "Address is required"
+            hasError = true
+        }
+
+        if (password.isBlank()) {
+            passwordError = "Password is required"
+            hasError = true
+        }
+
+        if (confirmPassword.isBlank()) {
+            confirmPasswordError = "Confirm password is required"
+            hasError = true
+        } else if (password != confirmPassword) {
+            confirmPasswordError = "Passwords do not match"
+            hasError = true
+        }
+
+        if (hasError) {
             errorMessage = "Input invalid or incomplete"
             return
         }
 
-        // Database Step: Fetch customer from Customer table where email = email
-        val existingCustomer = repository.fetchCustomerByEmail(email)
+        viewModelScope.launch {
+            val existing = repository.fetchCustomerByEmail(email)
+            if (existing != null) {
+                emailError = "Email already registered"
+                errorMessage = "Email already registered"
+                return@launch
+            }
 
-        // Decision Box 2: email already exists?
-        if (existingCustomer != null) {
-            // Flowchart Output: Display "Email already registered" message
-            errorMessage = "Email already registered"
-            return
-        }
+            val hashedPassword = PasswordUtils.hashPassword(password)
 
-        // Process Box: Hash password
-        val hashedPassword = PasswordUtils.hashPassword(password)
+            val newCustomer = User.Customer(
+                customerId = (System.currentTimeMillis() % 1000000).toInt(),
+                customerName = name,
+                emailAddress = email,
+                telephoneNumber = phoneNumber,
+                customerAddress = address,
+                username = email.substringBefore("@"),
+                password = hashedPassword,
+                role = UserRole.CUSTOMER
+            )
 
-        val newCustomer = Customer(
-            customerID = "CUST_${System.currentTimeMillis()}",
-            name = name,
-            email = email,
-            phoneNumber = phoneNumber,
-            address = address,
-            passwordHash = hashedPassword
-        )
-
-        // Database Step: Insert new customer record into Customer table
-        val inserted = repository.insertCustomerRecord(newCustomer)
-        if (inserted) {
-            currentCustomer = newCustomer
-            isLoggedIn = true
-            // Flowchart Output: Display registration successful message
-            successMessage = "Registration successful"
-            onSuccess()
-        } else {
-            errorMessage = "Input invalid or incomplete"
+            val inserted = repository.insertCustomerRecord(newCustomer)
+            if (inserted) {
+                currentCustomer = newCustomer
+                isLoggedIn = true
+                successMessage = "Registration successful"
+                onSuccess()
+            } else {
+                errorMessage = "Failed to create account on Supabase"
+            }
         }
     }
 
     /**
-     * Flowchart: View and Update Profile -> Update section
+     * View and Update Profile
      */
     fun updateProfile(
         name: String,
@@ -144,76 +200,69 @@ class CustomerViewModel(
             return
         }
 
-        // Decision Box: Input valid and complete?
         if (name.isBlank() || phoneNumber.isBlank() || address.isBlank()) {
-            // Flowchart Output: Display ERROR message
             errorMessage = "Input invalid or incomplete"
             return
         }
 
-        // Process Box: Hash password (if password is changed)
-        val updatedPasswordHash = if (!newPassword.isNullOrBlank()) {
+        val updatedPassword = if (!newPassword.isNullOrBlank()) {
             PasswordUtils.hashPassword(newPassword)
         } else {
-            customer.passwordHash
+            customer.password
         }
 
         val updatedCustomer = customer.copy(
-            name = name,
-            phoneNumber = phoneNumber,
-            address = address,
-            passwordHash = updatedPasswordHash
+            customerName = name,
+            telephoneNumber = phoneNumber,
+            customerAddress = address,
+            password = updatedPassword
         )
 
-        // Database Step: Update customer record in Customer table
-        val updated = repository.updateCustomerRecord(updatedCustomer)
-        if (updated) {
-            currentCustomer = updatedCustomer
-            // Flowchart Output: Display profile updated successful message
-            successMessage = "Profile updated successful"
-            onSuccess()
-        } else {
-            errorMessage = "Input invalid or incomplete"
+        viewModelScope.launch {
+            val updated = repository.updateCustomerRecord(updatedCustomer)
+            if (updated) {
+                currentCustomer = updatedCustomer
+                successMessage = "Profile updated successful"
+                onSuccess()
+            } else {
+                errorMessage = "Failed to update profile on Supabase"
+            }
         }
     }
 
     /**
-     * Flowchart: Delete Account
+     * Delete Account
      */
     fun requestDeleteAccount() {
         clearMessages()
 
         val customer = currentCustomer ?: return
 
-        // Database Step: Fetch order from Order table where customerID = customerID
-        // Decision Box: Any order with status Pending, Preparing or On the way?
-        if (repository.hasActiveOrders(customer.customerID)) {
-            // Flowchart Output: Display "Account cannot be deleted" message
+        if (repository.hasActiveOrders(customer.customerId.toString())) {
             errorMessage = "Account cannot be deleted (active orders in Pending, Preparing, or On the way)"
             return
         }
 
-        // Flowchart: Display delete confirmation
         showDeleteConfirmationDialog = true
     }
 
     /**
-     * Flowchart: Customer confirms deletion? -> Yes -> Delete record
+     * Customer confirms deletion
      */
     fun confirmDeleteAccount(onDeleted: () -> Unit) {
         showDeleteConfirmationDialog = false
         val customer = currentCustomer ?: return
 
-        // Database Step: Delete customer record from Customer table
-        val deleted = repository.deleteCustomerRecord(customer.customerID)
-        if (deleted) {
-            currentCustomer = null
-            isLoggedIn = false
-            // Flowchart Output: Display customer record deleted successful message
-            successMessage = "Customer record deleted successful"
-            onDeleted()
-        } else {
-            errorMessage = "Account cannot be deleted"
+        viewModelScope.launch {
+            val deleted = repository.deleteCustomerRecord(customer.customerId)
+            if (deleted) {
+                currentCustomer = null
+                isLoggedIn = false
+                successMessage = "Customer record deleted successful"
+                onDeleted()
+            } else {
+                errorMessage = "Account cannot be deleted"
+            }
         }
     }
 
@@ -221,13 +270,12 @@ class CustomerViewModel(
         showDeleteConfirmationDialog = false
     }
 
-    // Helper functions to toggle active orders state for testing the flowchart logic on UI
     fun toggleMockActiveOrder(hasActive: Boolean) {
         val customer = currentCustomer ?: return
         if (hasActive) {
-            repository.addSampleActiveOrder(customer.customerID, OrderStatus.PENDING)
+            repository.addSampleActiveOrder(customer.customerId.toString(), OrderStatus.PENDING)
         } else {
-            repository.clearActiveOrders(customer.customerID)
+            repository.clearActiveOrders(customer.customerId.toString())
         }
     }
 }
