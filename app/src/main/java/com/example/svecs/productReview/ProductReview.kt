@@ -8,8 +8,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class ProductReview(
-    val reviewDate: LocalDate,
     val starRating: Int,
+    val reviewDate: String,
     val comment: String,
 
     @SerialName("Customer")
