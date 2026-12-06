@@ -1,6 +1,6 @@
 package com.example.svecs.catalogue.data.category
 
-import com.example.svecs.catalogue.model.Category
+import com.example.svecs.category.model.Category
 
 object ChiliSauce {
     val category = Category(

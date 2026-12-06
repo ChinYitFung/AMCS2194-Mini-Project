@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.model
+package com.example.svecs.category.model
 
 import kotlinx.serialization.Serializable
 

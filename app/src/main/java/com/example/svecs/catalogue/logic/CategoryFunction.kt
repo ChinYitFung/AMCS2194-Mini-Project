@@ -1,6 +1,6 @@
 package com.example.svecs.catalogue.logic
 
-import com.example.svecs.catalogue.model.Category
+import com.example.svecs.category.model.Category
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
