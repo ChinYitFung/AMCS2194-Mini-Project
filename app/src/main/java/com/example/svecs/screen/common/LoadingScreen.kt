@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.screen
+package com.example.svecs.screen.common
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
