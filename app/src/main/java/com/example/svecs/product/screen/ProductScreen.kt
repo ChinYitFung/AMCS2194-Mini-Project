@@ -58,7 +58,7 @@ import com.example.svecs.R
 import com.example.svecs.data.ChiliSauceA
 import com.example.svecs.error.enumerator.ErrorType
 import com.example.svecs.shoppingcart.form.customer.CartQuantityForm
-import com.example.svecs.catalogue.logic.exception.DuplicateDataException
+import com.example.svecs.product.exception.DuplicateDataException
 import com.example.svecs.catalogue.logic.product.Product
 import com.example.svecs.product.logic.getProduct
 import com.example.svecs.error.screen.ErrorScreen

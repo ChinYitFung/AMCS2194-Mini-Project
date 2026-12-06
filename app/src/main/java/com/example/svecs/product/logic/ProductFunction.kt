@@ -1,6 +1,6 @@
 package com.example.svecs.product.logic
 
-import com.example.svecs.catalogue.logic.exception.DuplicateDataException
+import com.example.svecs.product.exception.DuplicateDataException
 import com.example.svecs.catalogue.logic.product.Product
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
