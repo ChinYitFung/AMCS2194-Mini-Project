@@ -50,7 +50,7 @@ import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 import com.example.svecs.ui.theme.SuccessGreen
 
 /**
- * Screen matching Flowchart 1: Register Account
+ * Register Account
  */
 @Composable
 fun RegisterAccountScreen(
@@ -62,6 +62,7 @@ fun RegisterAccountScreen(
     var phoneNumber by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
 
     val scrollState = rememberScrollState()
 
@@ -78,7 +79,6 @@ fun RegisterAccountScreen(
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Title matching Flowchart
             Text(
                 text = "Register Account",
                 style = MaterialTheme.typography.headlineMedium,
@@ -104,54 +104,78 @@ fun RegisterAccountScreen(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Name Field
+                    // 1. Name Field
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text("Name") },
                         leadingIcon = { Icon(Icons.Default.Person, contentDescription = "Name") },
+                        isError = viewModel.nameError != null,
+                        supportingText = {
+                            viewModel.nameError?.let { err ->
+                                Text(text = err, color = ErrorRed, fontSize = 12.sp)
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
                     )
 
-                    // Email Field
+                    // 2. Email Field
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
                         label = { Text("Email") },
                         leadingIcon = { Icon(Icons.Default.Email, contentDescription = "Email") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        isError = viewModel.emailError != null,
+                        supportingText = {
+                            viewModel.emailError?.let { err ->
+                                Text(text = err, color = ErrorRed, fontSize = 12.sp)
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
                     )
 
-                    // Phone Number Field
+                    // 3. Phone Number Field
                     OutlinedTextField(
                         value = phoneNumber,
                         onValueChange = { phoneNumber = it },
                         label = { Text("Phone Number") },
                         leadingIcon = { Icon(Icons.Default.Phone, contentDescription = "Phone") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        isError = viewModel.phoneError != null,
+                        supportingText = {
+                            viewModel.phoneError?.let { err ->
+                                Text(text = err, color = ErrorRed, fontSize = 12.sp)
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
                     )
 
-                    // Address Field
+                    // 4. Address Field
                     OutlinedTextField(
                         value = address,
                         onValueChange = { address = it },
                         label = { Text("Address") },
                         leadingIcon = { Icon(Icons.Default.Home, contentDescription = "Address") },
+                        isError = viewModel.addressError != null,
+                        supportingText = {
+                            viewModel.addressError?.let { err ->
+                                Text(text = err, color = ErrorRed, fontSize = 12.sp)
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue),
                         minLines = 2
                     )
 
-                    // Password Field
+                    // 5. Password Field
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
@@ -159,29 +183,36 @@ fun RegisterAccountScreen(
                         leadingIcon = { Icon(Icons.Default.Lock, contentDescription = "Password") },
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        isError = viewModel.passwordError != null,
+                        supportingText = {
+                            viewModel.passwordError?.let { err ->
+                                Text(text = err, color = ErrorRed, fontSize = 12.sp)
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
                     )
 
-                    // Error Message Banner (Matching Flowchart ERROR messages)
-                    viewModel.errorMessage?.let { msg ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(ErrorRed.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
-                                .padding(12.dp)
-                        ) {
-                            Text(
-                                text = msg,
-                                color = ErrorRed,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
+                    // 6. Confirm Password Field
+                    OutlinedTextField(
+                        value = confirmPassword,
+                        onValueChange = { confirmPassword = it },
+                        label = { Text("Confirm Password") },
+                        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = "Confirm Password") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        isError = viewModel.confirmPasswordError != null,
+                        supportingText = {
+                            viewModel.confirmPasswordError?.let { err ->
+                                Text(text = err, color = ErrorRed, fontSize = 12.sp)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
+                    )
 
-                    // Success Message Banner (Matching Flowchart Success message)
                     viewModel.successMessage?.let { msg ->
                         Box(
                             modifier = Modifier
@@ -207,6 +238,7 @@ fun RegisterAccountScreen(
                                 phoneNumber = phoneNumber,
                                 address = address,
                                 password = password,
+                                confirmPassword = confirmPassword,
                                 onSuccess = onNavigateToLoginOrProfile
                             )
                         },
