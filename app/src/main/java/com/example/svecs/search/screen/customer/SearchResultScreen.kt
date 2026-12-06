@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.svecs.R
-import com.example.svecs.catalogue.logic.search.product.Product
+import com.example.svecs.search.logic.Product
 import com.example.svecs.search.card.customer.SearchResultCard
 import com.example.svecs.error.enumerator.ErrorType
 import com.example.svecs.search.logic.searchProducts

@@ -1,6 +1,6 @@
 package com.example.svecs.search.logic
 
-import com.example.svecs.catalogue.logic.search.product.Product
+import com.example.svecs.catalogue.logic.Promotion
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
@@ -76,7 +76,7 @@ suspend fun searchProducts(
                             quantity = promotion.product.quantity,
                             price = promotion.product.price,
                             category = promotion.product.category,
-                            promotion = com.example.svecs.catalogue.logic.Promotion(
+                            promotion = Promotion(
                                 discountPercentage = promotion.discountPercentage,
                                 startDate = promotion.startDate,
                                 endDate = promotion.endDate

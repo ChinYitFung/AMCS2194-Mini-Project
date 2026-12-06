@@ -2,7 +2,7 @@ package com.example.svecs.search.data.customer
 
 import com.example.svecs.category.data.ChiliSauce
 import com.example.svecs.data.ChiliSauceA
-import com.example.svecs.catalogue.logic.search.product.Product
+import com.example.svecs.search.logic.Product
 import com.example.svecs.catalogue.logic.Promotion
 
 object SearchResults {

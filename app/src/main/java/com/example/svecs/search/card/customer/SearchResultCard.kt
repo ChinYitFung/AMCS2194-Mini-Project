@@ -10,7 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.svecs.search.data.customer.SearchResults
 import com.example.svecs.view.Base64ImageViewer
-import com.example.svecs.catalogue.logic.search.product.Product
+import com.example.svecs.search.logic.Product
 import com.example.svecs.view.ProductBriefDetailsView
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 import java.time.LocalDate

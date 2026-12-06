@@ -5,7 +5,7 @@ import com.example.svecs.data.JohnDoe
 import com.example.svecs.data.ChiliSauceA
 import com.example.svecs.catalogue.logic.Customer
 import com.example.svecs.catalogue.logic.Promotion
-import com.example.svecs.catalogue.logic.search.product.Product
+import com.example.svecs.search.logic.Product
 import com.example.svecs.shoppingcart.logic.ShoppingCart
 
 object ShoppingCartCustomer1 {

@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.logic.search.product
+package com.example.svecs.search.logic
 
 import com.example.svecs.category.model.Category
 import com.example.svecs.catalogue.logic.ProductImage
