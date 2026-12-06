@@ -1,7 +1,7 @@
 package com.example.svecs.shoppingcart.logic
 
 import com.example.svecs.catalogue.logic.Customer
-import com.example.svecs.search.logic.Product
+import com.example.svecs.search.logic.SearchResult
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -10,7 +10,7 @@ data class ShoppingCart(
     val productId: Int,
     val quantity: Int,
     @SerialName("Product")
-    val product: Product,
+    val product: SearchResult,
     @SerialName("Customer")
     val customer: Customer
 )

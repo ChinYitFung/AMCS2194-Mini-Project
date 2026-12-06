@@ -2,11 +2,11 @@ package com.example.svecs.search.data.customer
 
 import com.example.svecs.category.data.ChiliSauce
 import com.example.svecs.data.ChiliSauceA
-import com.example.svecs.search.logic.Product
+import com.example.svecs.search.logic.SearchResult
 import com.example.svecs.catalogue.logic.Promotion
 
 object SearchResults {
-    val chiliSauceA = Product(
+    val chiliSauceA = SearchResult(
         productId = ChiliSauceA.product.productId,
         productName = ChiliSauceA.product.productName,
         category = ChiliSauce.category,

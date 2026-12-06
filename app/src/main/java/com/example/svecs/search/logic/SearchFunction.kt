@@ -14,7 +14,7 @@ suspend fun searchProducts(
     searchCriteriaState: String? = null,
     categoryIdState: Int? = null,
     findPromotionState: Boolean = false
-) : List<Product>? {
+) : List<SearchResult>? {
     // Initialises the 'Supabase' client with the 'supabaseUrl' and 'supabaseKey' from 'tokens.xml'
     val supabase = createSupabaseClient(
         supabaseUrl = supabaseUrl, // R.string.supabase_db_name
@@ -25,11 +25,11 @@ suspend fun searchProducts(
 
     // Initialises a mutable list
     // Note: 'listOf' is read-only, so 'mutableListOf' must be used.
-    val conversionList = mutableListOf<Product>()
+    val conversionList = mutableListOf<SearchResult>()
 
     // Search results
     // If searchResults == null, then the search results are not fetched yet.
-    var searchResults : List<Product>? = null
+    var searchResults : List<SearchResult>? = null
 
     // Retrieves a list of promotions from the cloud database as a background thread
     withContext(Dispatchers.IO) {
@@ -70,7 +70,7 @@ suspend fun searchProducts(
                 // Parses each promotion into products
                 promotions.forEach { promotion ->
                     conversionList.add(
-                        Product(
+                        SearchResult(
                             productId = promotion.productId,
                             productName = promotion.product.productName,
                             quantity = promotion.product.quantity,
@@ -116,7 +116,7 @@ suspend fun searchProducts(
                         filter {
                             eq("categoryId", categoryIdState)
                         }
-                    }.decodeList<Product>()
+                    }.decodeList<SearchResult>()
             } else if(searchCriteriaState != null) {
                 searchResults = supabase.from("Product")
                     .select(
@@ -144,7 +144,7 @@ suspend fun searchProducts(
                         filter {
                             ilike("productName", "%$searchCriteriaState%")
                         }
-                    }.decodeList<Product>()
+                    }.decodeList<SearchResult>()
             } else {
                 // Does nothing
             }

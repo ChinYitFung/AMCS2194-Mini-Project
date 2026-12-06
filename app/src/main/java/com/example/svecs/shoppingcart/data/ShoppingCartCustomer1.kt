@@ -5,14 +5,14 @@ import com.example.svecs.data.JohnDoe
 import com.example.svecs.data.ChiliSauceA
 import com.example.svecs.catalogue.logic.Customer
 import com.example.svecs.catalogue.logic.Promotion
-import com.example.svecs.search.logic.Product
+import com.example.svecs.search.logic.SearchResult
 import com.example.svecs.shoppingcart.logic.ShoppingCart
 
 object ShoppingCartCustomer1 {
     val shoppingCartA = ShoppingCart(
         productId = ChiliSauceA.product.productId,
         quantity = 8,
-        product = Product(
+        product = SearchResult(
             productId = ChiliSauceA.product.productId,
             productName = ChiliSauceA.product.productName,
             category = ChiliSauce.category,
