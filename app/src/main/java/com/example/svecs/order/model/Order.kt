@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 data class Order(
     val orderId : Int,
     val customerId : Int,
+    val customerName : String,
     val customerAddress : String,
     val telephoneNum : String,
     val emailAddress : String,

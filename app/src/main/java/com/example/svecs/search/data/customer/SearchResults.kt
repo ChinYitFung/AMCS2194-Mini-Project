@@ -1,12 +1,12 @@
 package com.example.svecs.search.data.customer
 
-import com.example.svecs.category.data.ChiliSauce
-import com.example.svecs.data.ChiliSauceA
-import com.example.svecs.search.logic.SearchResult
-import com.example.svecs.catalogue.logic.Promotion
+/*import com.example.svecs.category.data.ChiliSauce
+import com.example.svecs.product.data.ChiliSauceA
+import com.example.svecs.catalogue.logic.search.product.Product
+import com.example.svecs.catalogue.query.Promotion
 
 object SearchResults {
-    val chiliSauceA = SearchResult(
+    val chiliSauceA = Product(
         productId = ChiliSauceA.product.productId,
         productName = ChiliSauceA.product.productName,
         category = ChiliSauce.category,
@@ -19,4 +19,4 @@ object SearchResults {
             endDate = ChiliSauceA.promotion.endDate
         )
     )
-}
+}*/

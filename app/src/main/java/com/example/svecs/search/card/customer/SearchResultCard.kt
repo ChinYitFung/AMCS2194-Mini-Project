@@ -8,16 +8,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.svecs.search.data.customer.SearchResults
-import com.example.svecs.view.Base64ImageViewer
-import com.example.svecs.search.logic.SearchResult
-import com.example.svecs.view.ProductBriefDetailsView
+import com.example.svecs.category.model.Category
+import com.example.svecs.data.ChiliSauceA
+import com.example.svecs.product.logic.isProductOutOfStock
+import com.example.svecs.product.model.Product
+import com.example.svecs.productimage.model.ProductImage
+import com.example.svecs.productimage.style.outOfStockColorFilter
+import com.example.svecs.promotion.model.Promotion
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
+import com.example.svecs.view.Base64ImageViewer
+import com.example.svecs.view.ProductBriefDetailsView
 import java.time.LocalDate
 
 @Composable
 fun SearchResultCard(
-    product: SearchResult,
+    product: Product,
+    category: Category,
+    promotion: Promotion?,
+    productImage: ProductImage?,
     currentDate: LocalDate = LocalDate.now(),
     onClick: () -> Unit
 ) {
@@ -46,17 +54,20 @@ fun SearchResultCard(
         // The product's photo
         Base64ImageViewer(
             modifier = Modifier.fillMaxWidth(),
-            imageBytes = product.productImage?.imageBytes
+            imageBytes = productImage?.imageBytes,
+            colorFilter = if(isProductOutOfStock(product.quantity))
+                outOfStockColorFilter() else
+                    null
         )
 
         // The description
         ProductBriefDetailsView(
             modifier = Modifier.padding(8.dp),
             productName = product.productName,
-            categoryName = product.category.categoryName,
+            categoryName = category.categoryName,
             quantity = product.quantity,
             price = product.price,
-            promotion = product.promotion,
+            promotion = promotion,
             currentDate = currentDate
         )
     }
@@ -74,7 +85,10 @@ fun isPromotionAvailable(currentDate: LocalDate, startDate: LocalDate, endDate: 
 fun Preview_SearchResultCard_LightTheme() {
     SingleVendorECommerceSystemTheme {
         SearchResultCard(
-            product = SearchResults.chiliSauceA,
+            product = ChiliSauceA.product,
+            category = ChiliSauceA.category.category,
+            promotion = ChiliSauceA.promotion,
+            productImage = ChiliSauceA.productImage,
             onClick = {}
         )
     }
@@ -85,7 +99,10 @@ fun Preview_SearchResultCard_LightTheme() {
 fun Preview_SearchResultCard_DarkTheme() {
     SingleVendorECommerceSystemTheme(darkTheme = true) {
         SearchResultCard(
-            product = SearchResults.chiliSauceA,
+            product = ChiliSauceA.product,
+            category = ChiliSauceA.category.category,
+            promotion = ChiliSauceA.promotion,
+            productImage = ChiliSauceA.productImage,
             onClick = {}
         )
     }

@@ -19,10 +19,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.svecs.search.card.customer.isPromotionAvailable
 import com.example.svecs.category.data.ChiliSauce
 import com.example.svecs.data.ChiliSauceA
-import com.example.svecs.catalogue.logic.Promotion
+import com.example.svecs.order.logic.calculateDiscountedPrice
+import com.example.svecs.order.logic.displayPrice
+import com.example.svecs.product.logic.isProductLowInStock
+import com.example.svecs.product.logic.isProductOutOfStock
+import com.example.svecs.promotion.model.Promotion
+import com.example.svecs.search.card.customer.isPromotionAvailable
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 import kotlinx.datetime.toJavaLocalDate
 import java.math.BigDecimal
@@ -32,10 +36,10 @@ import java.time.LocalDate
 @Composable
 fun ProductBriefDetailsView(
     modifier: Modifier = Modifier,
-    productName : String,
+    productName: String,
     categoryName: String,
     quantity: Int,
-    price : Double,
+    price: Double,
     promotion: Promotion?,
     currentDate: LocalDate = LocalDate.now()
 ) {
@@ -66,7 +70,7 @@ fun ProductBriefDetailsView(
             }
 
             // Checks whether the product is out of stock
-            if(quantity == 0) {
+            if(isProductOutOfStock(quantity)) {
                 // Leaves a space between the chips
                 Spacer(modifier = Modifier.width(4.dp))
 
@@ -82,7 +86,7 @@ fun ProductBriefDetailsView(
                     )
                 }
                 // Checks whether the product is low in stock
-            } else if(quantity < 10) {
+            } else if(isProductLowInStock(quantity)) {
                 // Leaves a space between the chips
                 Spacer(modifier = Modifier.width(4.dp))
 
@@ -166,9 +170,9 @@ fun ProductBriefDetailsView(
                     Text(
                         //modifier = modifier_circularChips_text,
                         fontSize = MaterialTheme.typography.headlineSmall.fontSize,
-                        text = "RM" + BigDecimal(price * (1 - promotion.discountPercentage))
+                        text = displayPrice(calculateDiscountedPrice(price, promotion.discountPercentage))/*"RM" + BigDecimal(price * (1 - promotion.discountPercentage))
                             .setScale(2, RoundingMode.CEILING)
-                            .toString()
+                            .toString()*/
                     )
                 }
             }
@@ -199,11 +203,11 @@ fun ProductBriefDetailsView(
 fun Preview_ProductBriefDetailsView_LightTheme() {
     SingleVendorECommerceSystemTheme {
         ProductBriefDetailsView(
-            productName = ChiliSauceA.details.productName,
+            productName = ChiliSauceA.product.productName,
             categoryName = ChiliSauce.category.categoryName,
-            quantity = ChiliSauceA.details.quantity,
-            price = ChiliSauceA.details.price,
-            promotion = ChiliSauceA.details.promotion
+            quantity = ChiliSauceA.product.quantity,
+            price = ChiliSauceA.product.price,
+            promotion = ChiliSauceA.promotion
         )
     }
 }
@@ -213,11 +217,11 @@ fun Preview_ProductBriefDetailsView_LightTheme() {
 fun Preview_ProductBriefDetailsView_DarkTheme() {
     SingleVendorECommerceSystemTheme(darkTheme = true) {
         ProductBriefDetailsView(
-            productName = ChiliSauceA.details.productName,
+            productName = ChiliSauceA.product.productName,
             categoryName = ChiliSauce.category.categoryName,
-            quantity = ChiliSauceA.details.quantity,
-            price = ChiliSauceA.details.price,
-            promotion = ChiliSauceA.details.promotion
+            quantity = ChiliSauceA.product.quantity,
+            price = ChiliSauceA.product.price,
+            promotion = ChiliSauceA.promotion
         )
     }
 }

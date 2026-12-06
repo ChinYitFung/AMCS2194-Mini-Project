@@ -1,6 +1,6 @@
 package com.example.svecs.search.logic
 
-import com.example.svecs.catalogue.logic.Promotion
+import com.example.svecs.promotion.model.Promotion
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
@@ -8,6 +8,7 @@ import io.github.jan.supabase.postgrest.query.Columns
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+// does not work
 suspend fun searchProducts(
     supabaseUrl: String,
     supabaseKey: String,
@@ -53,7 +54,9 @@ suspend fun searchProducts(
                         startDate,
                         endDate,
                         Product (
+                            productId,
                             productName,
+                            productDescription,
                             Category(
                                 categoryId,
                                 categoryName
@@ -61,6 +64,7 @@ suspend fun searchProducts(
                             quantity,
                             price,
                             ProductImage(
+                                productId,
                                 imageBytes
                             )
                         )
@@ -73,13 +77,15 @@ suspend fun searchProducts(
                         SearchResult(
                             productId = promotion.productId,
                             productName = promotion.product.productName,
+                            productDescription = promotion.product.productDescription,
                             quantity = promotion.product.quantity,
                             price = promotion.product.price,
                             category = promotion.product.category,
                             promotion = Promotion(
+                                productId = promotion.productId,
                                 discountPercentage = promotion.discountPercentage,
                                 startDate = promotion.startDate,
-                                endDate = promotion.endDate
+                                endDate = promotion.endDate,
                             ),
                             productImage = promotion.product.productImage
                         )
@@ -96,6 +102,7 @@ suspend fun searchProducts(
                             """
                             productId,
                             productName,
+                            productDescription,
                             Category(
                                 categoryId,
                                 categoryName
@@ -103,9 +110,11 @@ suspend fun searchProducts(
                             quantity,
                             price,
                             ProductImage(
+                                productId,
                                 imageBytes
                             ),
                             Promotion (
+                                productId,
                                 discountPercentage,
                                 startDate,
                                 endDate
@@ -124,6 +133,7 @@ suspend fun searchProducts(
                             """
                             productId,
                             productName,
+                            productDescription,
                             Category(
                                 categoryId,
                                 categoryName

@@ -1,5 +1,6 @@
 package com.example.svecs.search.screen.customer
 
+//import androidx.compose.material3.CircularProgressIndicator
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -14,8 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-//import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -40,20 +39,22 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.svecs.R
-import com.example.svecs.search.logic.SearchResult
-import com.example.svecs.search.card.customer.SearchResultCard
+import com.example.svecs.data.SampleList
 import com.example.svecs.error.enumerator.ErrorType
-import com.example.svecs.search.logic.searchProducts
 import com.example.svecs.error.screen.ErrorScreen
-import com.example.svecs.network.screen.NetworkOfflineScreen
 import com.example.svecs.network.enumerator.NetworkState
+import com.example.svecs.network.screen.NetworkOfflineScreen
+import com.example.svecs.product.model.Product
+import com.example.svecs.screen.common.EmptyListScreen
+import com.example.svecs.search.card.customer.SearchResultCard
+import com.example.svecs.search.logic.SearchResult
+import com.example.svecs.search.logic.searchProducts
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 // Note: The 'preview' flag is true when this screen is being previed on Android emulator.
 fun SearchResultScreen(
@@ -96,7 +97,7 @@ fun SearchResultScreen(
     // Note: Must use 'by remember'. Otherwise, the GUI won't work at alL!
     // Search results
     // If searchResults == null, then the search results are not fetched yet.
-    var searchResults : List<SearchResult>? = remember {null}
+    var searchResults : List<SearchResult>? = remember {if(preview) SampleList.searchResults else null}
     var isLoading by remember {mutableStateOf(false)}   // To show the circular progress indicator
     var errorType : ErrorType? = remember {null}    // Just trigger error from here :P
     /*var isError by remember {mutableStateOf(false)}  // To indicate there is an error*/
@@ -293,44 +294,36 @@ fun SearchResultScreen(
                         onRetry = { onRetry() }
                     )
                 searchResults == null || searchResults!!.isEmpty() ->
-                    Column(
+                    EmptyListScreen (
                         modifier = modifier
                             .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        // for debugging
-                        /*Text(searchResults.toString())
-                        Text(
-                            searchCriteria ?: "null"
-                        )
-                        Text(
-                            searchCriteriaState?: "null"
-                        )*/
-
-                        Text(
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center,
-                            text = "No promotions available."
-                        )
-                        Text(
-                            modifier = Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center,
-                            text = "Do refresh to see if there is any."
-                        )
-                    }
+                        title = "No promotions available.",
+                        subtitle = "Do refresh to see if there is any.",
+                        onRefresh = { onRetry() }
+                    )
                 else ->
                     LazyColumn(
                         modifier = modifier
                     ) {
                         // Lists out all the search results
                         items(searchResults!!) { // Note: Use items() instead of 'forEach'.
-                                product ->  // result
+                                result ->  // result
                             SearchResultCard(
-                                product = product,
+                                product = Product(
+                                    productId = result.productId,
+                                    productName = result.productName,
+                                    productDescription = result.productDescription,
+                                    categoryId = result.category.categoryId,
+                                    quantity = result.quantity,
+                                    price = result.price
+                                ),
+                                category = result.category,
+                                promotion = result.promotion,
+                                productImage = result.productImage,
                                 currentDate = currentDate,
                                 onClick = {
                                     navController.navigate(
-                                        route = "ProductScreen/${product.productId}"
+                                        route = "ProductScreen/${result.productId}/1"
                                     )
                                 }
                             )

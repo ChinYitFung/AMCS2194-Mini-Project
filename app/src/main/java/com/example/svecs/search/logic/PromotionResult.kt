@@ -6,6 +6,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
+@SerialName("Promotion")
 data class PromotionResult(
     val productId : Int,
     val discountPercentage : Double,

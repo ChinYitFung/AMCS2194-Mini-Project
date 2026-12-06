@@ -2,8 +2,6 @@ package com.example.svecs.error.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -22,7 +20,6 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.example.svecs.R
 import com.example.svecs.error.enumerator.ErrorType
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
@@ -39,8 +36,8 @@ fun ErrorScreen(
 
     Column(
         modifier = modifier
-            .fillMaxSize()
-            .padding(8.dp),
+            /*.fillMaxSize()
+            .padding(8.dp)*/,
         //.padding(innerPadding)
         //.padding(8.dp),
         // Note: Remember to use 'verticalArrangement' to sort things vertically on 'Column'.

@@ -3,8 +3,6 @@ package com.example.svecs.view
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,15 +11,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import com.example.svecs.R
 import kotlin.io.encoding.Base64
 
 @Composable
-fun Base64ImageViewer(modifier : Modifier = Modifier, imageBytes : String?) {
+fun Base64ImageViewer(
+    modifier : Modifier = Modifier,
+    imageBytes : String?,
+    colorFilter : ColorFilter? = null
+) {
     // Declares and initialises local variable(s)
     var imageBytesArray : ByteArray?
     var imageBitmap : ImageBitmap? = remember {null}    // Sometimes need assignments >:-(
@@ -76,7 +78,8 @@ fun Base64ImageViewer(modifier : Modifier = Modifier, imageBytes : String?) {
             Image(
                 modifier = modifier,
                 bitmap = imageBitmap,
-                contentDescription = "Promotions"
+                contentDescription = "Promotions",
+                colorFilter = colorFilter
             )
         else ->
             // Displays a fallback image if the image cannot be decoded
@@ -84,7 +87,8 @@ fun Base64ImageViewer(modifier : Modifier = Modifier, imageBytes : String?) {
             Image(
                 modifier = modifier,
                 painter = if(failed) painterResource(R.drawable.corrupted_photo) else painterResource(R.drawable.no_photo),
-                contentDescription = "Promotions"
+                contentDescription = "Promotions",
+                colorFilter = colorFilter
             )
     }
 
