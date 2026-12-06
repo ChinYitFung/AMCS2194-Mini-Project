@@ -55,7 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.svecs.R
-import com.example.svecs.catalogue.data.product.ChiliSauceA
+import com.example.svecs.data.ChiliSauceA
 import com.example.svecs.error.enumerator.ErrorType
 import com.example.svecs.shoppingcart.form.customer.CartQuantityForm
 import com.example.svecs.catalogue.logic.exception.DuplicateDataException

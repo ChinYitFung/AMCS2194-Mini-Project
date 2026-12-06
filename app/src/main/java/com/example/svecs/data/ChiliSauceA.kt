@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.data.product
+package com.example.svecs.data
 
 import com.example.svecs.catalogue.data.category.ChiliSauce
 import com.example.svecs.product.model.Product

@@ -21,7 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.svecs.search.card.customer.isPromotionAvailable
 import com.example.svecs.catalogue.data.category.ChiliSauce
-import com.example.svecs.catalogue.data.product.ChiliSauceA
+import com.example.svecs.data.ChiliSauceA
 import com.example.svecs.catalogue.logic.Promotion
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 import kotlinx.datetime.toJavaLocalDate

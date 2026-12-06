@@ -2,7 +2,7 @@ package com.example.svecs.catalogue.data.shoppingcart
 
 import com.example.svecs.catalogue.data.category.ChiliSauce
 import com.example.svecs.data.JohnDoe
-import com.example.svecs.catalogue.data.product.ChiliSauceA
+import com.example.svecs.data.ChiliSauceA
 import com.example.svecs.catalogue.logic.Customer
 import com.example.svecs.catalogue.logic.Promotion
 import com.example.svecs.catalogue.logic.search.product.Product
