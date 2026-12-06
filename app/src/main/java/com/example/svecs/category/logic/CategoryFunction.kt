@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.logic
+package com.example.svecs.category.logic
 
 import com.example.svecs.category.model.Category
 import io.github.jan.supabase.createSupabaseClient

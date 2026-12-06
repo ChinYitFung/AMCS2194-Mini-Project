@@ -55,7 +55,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.svecs.R
 import com.example.svecs.error.enumerator.ErrorType
-import com.example.svecs.catalogue.logic.getCategories
+import com.example.svecs.category.logic.getCategories
 import com.example.svecs.category.model.Category
 import com.example.svecs.error.screen.ErrorScreen
 import com.example.svecs.screen.common.LoadingScreen
