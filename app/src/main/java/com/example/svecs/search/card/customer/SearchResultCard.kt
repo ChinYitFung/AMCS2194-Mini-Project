@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.svecs.catalogue.data.search.SearchResults
+import com.example.svecs.search.data.customer.SearchResults
 import com.example.svecs.view.Base64ImageViewer
 import com.example.svecs.catalogue.logic.search.product.Product
 import com.example.svecs.view.ProductBriefDetailsView
