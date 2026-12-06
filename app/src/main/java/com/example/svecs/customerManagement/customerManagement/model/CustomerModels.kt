@@ -1,9 +1,9 @@
 package com.example.svecs.customerManagement.customerManagement.model
 
-/**
- * Order status representing the lifecycle of a customer's order.
- * Flowchart Rule: Delete account is NOT allowed if customer has orders in PENDING, PREPARING, or ON_THE_WAY.
- */
+import com.example.svecs.UserRole
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
 enum class OrderStatus(val displayName: String) {
     PENDING("Pending"),
     PREPARING("Preparing"),
@@ -12,21 +12,33 @@ enum class OrderStatus(val displayName: String) {
     CANCELLED("Cancelled")
 }
 
-/**
- * Customer model corresponding to Customer table in the flowchart.
- */
-data class Customer(
-    val customerID: String = "",
-    val name: String = "",
-    val email: String = "",
-    val phoneNumber: String = "",
-    val address: String = "",
-    val passwordHash: String = ""
-)
+@Serializable
+sealed class User {
+    abstract val username: String
+    abstract val role: UserRole
 
-/**
- * Order model corresponding to Order table in the flowchart.
- */
+    @Serializable
+    data class Customer(
+        @SerialName("customerId") val customerId: Int = 0,
+        @SerialName("customerName") val customerName: String = "",
+        @SerialName("customerAddress") val customerAddress: String = "",
+        @SerialName("telephoneNumber") val telephoneNumber: String = "",
+        @SerialName("emailAddress") val emailAddress: String = "",
+        @SerialName("username") override val username: String = "",
+        @SerialName("password") val password: String = "",
+        @SerialName("role") override val role: UserRole = UserRole.CUSTOMER
+    ) : User()
+
+    @Serializable
+    data class Administrator(
+        @SerialName("administratorId") val administratorId: Int = 0,
+        @SerialName("administratorName") val administratorName: String = "",
+        @SerialName("username") override val username: String = "",
+        @SerialName("password") val password: String = "",
+        @SerialName("role") override val role: UserRole = UserRole.ADMIN
+    ) : User()
+}
+
 data class Order(
     val orderID: String = "",
     val customerID: String = "",
