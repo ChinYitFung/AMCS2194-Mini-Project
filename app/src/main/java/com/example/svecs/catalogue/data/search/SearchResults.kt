@@ -1,6 +1,6 @@
 package com.example.svecs.catalogue.data.search
 
-import com.example.svecs.catalogue.data.category.ChiliSauce
+import com.example.svecs.category.data.ChiliSauce
 import com.example.svecs.data.ChiliSauceA
 import com.example.svecs.catalogue.logic.search.product.Product
 import com.example.svecs.catalogue.logic.Promotion

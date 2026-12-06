@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.data.category
+package com.example.svecs.category.data
 
 import com.example.svecs.category.model.Category
 

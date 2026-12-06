@@ -1,6 +1,6 @@
 package com.example.svecs.data
 
-import com.example.svecs.catalogue.data.category.ChiliSauce
+import com.example.svecs.category.data.ChiliSauce
 import com.example.svecs.product.model.Product
 import com.example.svecs.promotion.model.Promotion
 import kotlinx.datetime.LocalDate
