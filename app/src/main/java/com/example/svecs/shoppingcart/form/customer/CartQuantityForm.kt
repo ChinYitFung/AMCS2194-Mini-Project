@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.form.customer
+package com.example.svecs.shoppingcart.form.customer
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
