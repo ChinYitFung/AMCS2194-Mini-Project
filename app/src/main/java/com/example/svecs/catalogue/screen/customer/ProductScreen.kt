@@ -60,7 +60,7 @@ import com.example.svecs.error.enumerator.ErrorType
 import com.example.svecs.catalogue.form.customer.CartQuantityForm
 import com.example.svecs.catalogue.logic.exception.DuplicateDataException
 import com.example.svecs.catalogue.logic.product.Product
-import com.example.svecs.catalogue.logic.product.getProduct
+import com.example.svecs.product.logic.getProduct
 import com.example.svecs.error.screen.ErrorScreen
 import com.example.svecs.network.screen.NetworkOfflineScreen
 import com.example.svecs.view.Base64ImageViewer
