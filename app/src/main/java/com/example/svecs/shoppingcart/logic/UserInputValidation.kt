@@ -1,7 +1,7 @@
 package com.example.svecs.shoppingcart.logic
 
 import com.example.svecs.shoppingcart.exception.BeyondProductQuantityException
-import com.example.svecs.catalogue.logic.exception.InvalidUserInputException
+import com.example.svecs.shoppingcart.exception.InvalidUserInputException
 import com.example.svecs.catalogue.logic.exception.NoUserInputException
 
 fun isInputQuantityValid(input : String, productQuantity : Int, editCart : Boolean = false) : Boolean {
