@@ -1,6 +1,6 @@
 package com.example.svecs.shoppingcart.logic
 
-import com.example.svecs.catalogue.logic.exception.BeyondProductQuantityException
+import com.example.svecs.shoppingcart.exception.BeyondProductQuantityException
 import com.example.svecs.catalogue.logic.exception.InvalidUserInputException
 import com.example.svecs.catalogue.logic.exception.NoUserInputException
 
