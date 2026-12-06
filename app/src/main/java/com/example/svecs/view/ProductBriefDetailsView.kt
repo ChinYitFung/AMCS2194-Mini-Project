@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.view
+package com.example.svecs.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

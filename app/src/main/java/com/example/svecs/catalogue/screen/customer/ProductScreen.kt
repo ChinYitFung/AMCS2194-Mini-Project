@@ -63,8 +63,8 @@ import com.example.svecs.catalogue.logic.product.Product
 import com.example.svecs.catalogue.logic.product.getProduct
 import com.example.svecs.error.screen.ErrorScreen
 import com.example.svecs.network.screen.NetworkOfflineScreen
-import com.example.svecs.catalogue.view.Base64ImageViewer
-import com.example.svecs.catalogue.view.ProductBriefDetailsView
+import com.example.svecs.view.Base64ImageViewer
+import com.example.svecs.view.ProductBriefDetailsView
 import com.example.svecs.network.enumerator.NetworkState
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 import kotlinx.coroutines.launch

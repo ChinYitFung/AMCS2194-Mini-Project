@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.view
+package com.example.svecs.view
 
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
