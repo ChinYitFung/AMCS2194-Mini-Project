@@ -19,7 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.svecs.UserRole.CUSTOMER
-import com.example.svecs.catalogue.screen.customer.HomeScreen
+import com.example.svecs.screen.master.customer.HomeScreen
 import com.example.svecs.product.screen.ProductScreen
 import com.example.svecs.search.screen.customer.SearchResultScreen
 import com.example.svecs.catalogue.screen.customer.SearchScreen
