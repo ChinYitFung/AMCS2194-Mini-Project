@@ -7,23 +7,34 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.svecs.UserRole
+import com.example.svecs.adminManagement.model.Administrator
 import com.example.svecs.customerManagement.customerManagement.model.OrderStatus
 import com.example.svecs.customerManagement.customerManagement.model.User
 import com.example.svecs.customerManagement.customerManagement.repository.CustomerRepository
 import com.example.svecs.util.PasswordUtils
 import kotlinx.coroutines.launch
 
+/**
+ * ViewModel managing Customer and Administrator account authentication, profile management, and account deletion.
+ */
 class CustomerViewModel(
     val repository: CustomerRepository = CustomerRepository()
 ) : ViewModel() {
 
-    // Current logged in customer profile
+    // Current logged in user (Customer or Administrator)
+    var currentUser by mutableStateOf<User?>(null)
+        private set
+
     var currentCustomer by mutableStateOf<User.Customer?>(null)
+        private set
+
+    var currentAdmin by mutableStateOf<Administrator?>(null)
         private set
 
     var isLoggedIn by mutableStateOf(false)
         private set
 
+    // Global UI state messages
     var errorMessage by mutableStateOf<String?>(null)
     var successMessage by mutableStateOf<String?>(null)
 
@@ -50,7 +61,7 @@ class CustomerViewModel(
     }
 
     /**
-     * Sign In
+     * Sign In logic: Verifies email/username & password for both Customer and Admin accounts
      */
     fun signIn(
         email: String,
@@ -60,35 +71,46 @@ class CustomerViewModel(
         clearMessages()
 
         if (email.isBlank() || password.isBlank()) {
-            errorMessage = "Please enter email and password"
+            errorMessage = "Please enter email/username and password"
             return
         }
 
         viewModelScope.launch {
-            val customer = repository.fetchCustomerByEmail(email)
+            val user = repository.fetchUserByInput(email)
 
-            if (customer != null) {
+            if (user != null) {
                 val hashedInputPassword = PasswordUtils.hashPassword(password)
-                // Match hashed or plain password for Supabase existing test accounts
-                if (customer.password == hashedInputPassword || customer.password == password) {
-                    currentCustomer = customer
+                val storedPassword = when (user) {
+                    is User.Customer -> user.password
+                    is Administrator -> user.password
+                    else -> ""
+                }
+
+                if (storedPassword == hashedInputPassword || storedPassword == password) {
+                    currentUser = user
+                    when (user) {
+                        is User.Customer -> currentCustomer = user
+                        is Administrator -> currentAdmin = user
+                    }
                     isLoggedIn = true
                     successMessage = "Signed in successfully"
                     onSuccess()
                 } else {
-                    errorMessage = "Invalid email or password"
+                    errorMessage = "Invalid email/username or password"
                 }
             } else {
-                errorMessage = "Invalid email or password"
+                errorMessage = "Invalid email/username or password"
             }
         }
     }
 
     /**
-     * Sign Out
+     * Sign Out logic
      */
     fun signOut() {
+        currentUser = null
         currentCustomer = null
+        currentAdmin = null
         isLoggedIn = false
         clearMessages()
     }
@@ -174,17 +196,18 @@ class CustomerViewModel(
             val inserted = repository.insertCustomerRecord(newCustomer)
             if (inserted) {
                 currentCustomer = newCustomer
+                currentUser = newCustomer
                 isLoggedIn = true
                 successMessage = "Registration successful"
                 onSuccess()
             } else {
-                errorMessage = "Failed to create account on Supabase"
+                errorMessage = "Failed to create account"
             }
         }
     }
 
     /**
-     * View and Update Profile
+     * View and Update Customer Profile
      */
     fun updateProfile(
         name: String,
@@ -222,16 +245,17 @@ class CustomerViewModel(
             val updated = repository.updateCustomerRecord(updatedCustomer)
             if (updated) {
                 currentCustomer = updatedCustomer
+                currentUser = updatedCustomer
                 successMessage = "Profile updated successful"
                 onSuccess()
             } else {
-                errorMessage = "Failed to update profile on Supabase"
+                errorMessage = "Failed to update profile"
             }
         }
     }
 
     /**
-     * Delete Account
+     * Request Delete Account (Enforces: Cannot delete if customer has active orders)
      */
     fun requestDeleteAccount() {
         clearMessages()
@@ -247,7 +271,7 @@ class CustomerViewModel(
     }
 
     /**
-     * Customer confirms deletion
+     * Confirm Account Deletion
      */
     fun confirmDeleteAccount(onDeleted: () -> Unit) {
         showDeleteConfirmationDialog = false
@@ -257,6 +281,7 @@ class CustomerViewModel(
             val deleted = repository.deleteCustomerRecord(customer.customerId)
             if (deleted) {
                 currentCustomer = null
+                currentUser = null
                 isLoggedIn = false
                 successMessage = "Customer record deleted successful"
                 onDeleted()

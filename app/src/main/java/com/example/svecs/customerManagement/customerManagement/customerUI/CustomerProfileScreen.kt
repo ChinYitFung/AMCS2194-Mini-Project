@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
@@ -39,6 +40,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,14 +53,16 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.svecs.UserRole
+import com.example.svecs.adminManagement.model.Administrator
+import com.example.svecs.customerManagement.customerManagement.model.User
 import com.example.svecs.ui.theme.ErrorRed
 import com.example.svecs.ui.theme.PrimaryBlue
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 import com.example.svecs.ui.theme.SuccessGreen
 
 /**
- * - View and Update Profile
- * - Delete Account
+ * Screen displaying and updating User Profile for both Customer and Administrator accounts.
  */
 @Composable
 fun CustomerProfileScreen(
@@ -66,18 +70,34 @@ fun CustomerProfileScreen(
     onNavigateToRegister: () -> Unit = {},
     onNavigateToSignIn: () -> Unit = {}
 ) {
-    val customer = viewModel.currentCustomer
+    val currentUser = viewModel.currentUser ?: viewModel.currentCustomer ?: viewModel.currentAdmin
     var isEditing by remember { mutableStateOf(false) }
 
     // Edit form input state
-    var editName by remember { mutableStateOf(customer?.customerName ?: "") }
-    var editPhone by remember { mutableStateOf(customer?.telephoneNumber ?: "") }
-    var editAddress by remember { mutableStateOf(customer?.customerAddress ?: "") }
+    var editName by remember { mutableStateOf("") }
+    var editPhone by remember { mutableStateOf("") }
+    var editAddress by remember { mutableStateOf("") }
     var editPassword by remember { mutableStateOf("") }
 
     var simulateActiveOrder by remember { mutableStateOf(false) }
 
     val scrollState = rememberScrollState()
+
+    LaunchedEffect(currentUser) {
+        when (currentUser) {
+            is User.Customer -> {
+                editName = currentUser.customerName
+                editPhone = currentUser.telephoneNumber
+                editAddress = currentUser.customerAddress
+            }
+            is Administrator -> {
+                editName = currentUser.adminName
+                editPhone = currentUser.telephoneNumber
+                editAddress = ""
+            }
+            else -> {}
+        }
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -101,8 +121,8 @@ fun CustomerProfileScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            if (customer == null) {
-                // Display state when no customer record loaded / account deleted
+            if (currentUser == null) {
+                // Display state when no user profile record loaded / signed out
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -114,21 +134,21 @@ fun CustomerProfileScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "No Customer Profile Record Found",
+                            text = "No User Profile Record Found",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Button(
-                            onClick = onNavigateToRegister,
+                            onClick = onNavigateToSignIn,
                             colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
                         ) {
-                            Text("Register Account")
+                            Text("Sign In")
                         }
                     }
                 }
             } else {
-                // Profile Details Card (My-Shop Style)
+                // Profile Details Card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -145,16 +165,25 @@ fun CustomerProfileScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Customer Details",
+                                text = if (currentUser is Administrator) "Administrator Details" else "Customer Details",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
                             if (!isEditing) {
                                 OutlinedButton(
                                     onClick = {
-                                        editName = customer.customerName
-                                        editPhone = customer.telephoneNumber
-                                        editAddress = customer.customerAddress
+                                        when (currentUser) {
+                                            is User.Customer -> {
+                                                editName = currentUser.customerName
+                                                editPhone = currentUser.telephoneNumber
+                                                editAddress = currentUser.customerAddress
+                                            }
+                                            is Administrator -> {
+                                                editName = currentUser.adminName
+                                                editPhone = currentUser.telephoneNumber
+                                                editAddress = ""
+                                            }
+                                        }
                                         editPassword = ""
                                         isEditing = true
                                     },
@@ -170,15 +199,26 @@ fun CustomerProfileScreen(
                         HorizontalDivider()
 
                         if (!isEditing) {
-                            // --- VIEW PROFILE MODE  ---
-                            ProfileItem(label = "Name", value = customer.customerName, icon = Icons.Default.Person)
-                            ProfileItem(label = "Email", value = customer.emailAddress, icon = Icons.Default.Email)
-                            ProfileItem(label = "Phone Number", value = customer.telephoneNumber, icon = Icons.Default.Phone)
-                            ProfileItem(label = "Address", value = customer.customerAddress, icon = Icons.Default.Home)
+                            // --- VIEW PROFILE MODE ---
+                            when (currentUser) {
+                                is User.Customer -> {
+                                    ProfileItem(label = "Name", value = currentUser.customerName, icon = Icons.Default.Person)
+                                    ProfileItem(label = "Email", value = currentUser.emailAddress, icon = Icons.Default.Email)
+                                    ProfileItem(label = "Phone Number", value = currentUser.telephoneNumber, icon = Icons.Default.Phone)
+                                    ProfileItem(label = "Address", value = currentUser.customerAddress, icon = Icons.Default.Home)
+                                    ProfileItem(label = "Role", value = "Customer", icon = Icons.Default.Badge)
+                                }
+                                is Administrator -> {
+                                    ProfileItem(label = "Administrator Name", value = currentUser.adminName, icon = Icons.Default.Person)
+                                    ProfileItem(label = "Email", value = currentUser.emailAddress, icon = Icons.Default.Email)
+                                    ProfileItem(label = "Phone Number", value = currentUser.telephoneNumber, icon = Icons.Default.Phone)
+                                    ProfileItem(label = "Role", value = "Administrator", icon = Icons.Default.Badge)
+                                }
+                            }
 
                             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
-                            // --- SIGN OUT BUTTON (Red outlined button) ---
+                            // --- SIGN OUT BUTTON ---
                             OutlinedButton(
                                 onClick = {
                                     viewModel.signOut()
@@ -211,8 +251,14 @@ fun CustomerProfileScreen(
                                 shape = RoundedCornerShape(12.dp)
                             )
 
+                            val displayEmail = when (currentUser) {
+                                is User.Customer -> currentUser.emailAddress
+                                is Administrator -> currentUser.emailAddress
+                                else -> ""
+                            }
+
                             OutlinedTextField(
-                                value = customer.emailAddress,
+                                value = displayEmail,
                                 onValueChange = {},
                                 enabled = false,
                                 label = { Text("Email (Read-only)") },
@@ -230,15 +276,17 @@ fun CustomerProfileScreen(
                                 shape = RoundedCornerShape(12.dp)
                             )
 
-                            OutlinedTextField(
-                                value = editAddress,
-                                onValueChange = { editAddress = it },
-                                label = { Text("Address") },
-                                leadingIcon = { Icon(Icons.Default.Home, contentDescription = null) },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp),
-                                minLines = 2
-                            )
+                            if (currentUser is User.Customer) {
+                                OutlinedTextField(
+                                    value = editAddress,
+                                    onValueChange = { editAddress = it },
+                                    label = { Text("Address") },
+                                    leadingIcon = { Icon(Icons.Default.Home, contentDescription = null) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    minLines = 2
+                                )
+                            }
 
                             OutlinedTextField(
                                 value = editPassword,
@@ -312,66 +360,67 @@ fun CustomerProfileScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                // Customer-only Delete Account section
+                if (currentUser is User.Customer) {
+                    Spacer(modifier = Modifier.height(24.dp))
 
-                // --- DELETE ACCOUNT SECTION ---
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                     ) {
-                        Text(
-                            text = "Delete Account",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = ErrorRed
-                        )
-
-                        Text(
-                            text = "Notice: Account cannot be deleted if you have active orders in Pending, Preparing, or On the way.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                        )
-
-                        // Testing Helper Toggle (Simulates Pending order condition for testing)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.background, RoundedCornerShape(8.dp))
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Text(
-                                text = "Simulate active order (Pending):",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium
+                                text = "Delete Account",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = ErrorRed
                             )
-                            Switch(
-                                checked = simulateActiveOrder,
-                                onCheckedChange = {
-                                    simulateActiveOrder = it
-                                    viewModel.toggleMockActiveOrder(it)
-                                }
-                            )
-                        }
 
-                        Button(
-                            onClick = { viewModel.requestDeleteAccount() },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(46.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = ErrorRed)
-                        ) {
-                            Icon(Icons.Default.Delete, contentDescription = "Delete Account")
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Delete Customer Account", fontWeight = FontWeight.Bold)
+                            Text(
+                                text = "Notice: Account cannot be deleted if you have active orders in Pending, Preparing, or On the way.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                            )
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.background, RoundedCornerShape(8.dp))
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Simulate active order (Pending):",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Switch(
+                                    checked = simulateActiveOrder,
+                                    onCheckedChange = {
+                                        simulateActiveOrder = it
+                                        viewModel.toggleMockActiveOrder(it)
+                                    }
+                                )
+                            }
+
+                            Button(
+                                onClick = { viewModel.requestDeleteAccount() },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(46.dp),
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = ErrorRed)
+                            ) {
+                                Icon(Icons.Default.Delete, contentDescription = "Delete Account")
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Delete Customer Account", fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
