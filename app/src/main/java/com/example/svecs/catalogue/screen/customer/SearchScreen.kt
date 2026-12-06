@@ -59,7 +59,7 @@ import com.example.svecs.catalogue.logic.getCategories
 import com.example.svecs.catalogue.model.Category
 import com.example.svecs.error.screen.ErrorScreen
 import com.example.svecs.catalogue.screen.LoadingScreen
-import com.example.svecs.catalogue.screen.NetworkOfflineScreen
+import com.example.svecs.network.screen.NetworkOfflineScreen
 import com.example.svecs.navigation.AppBottomBar
 import com.example.svecs.navigation.NavigationBarItem
 import com.example.svecs.network.enumerator.NetworkState
