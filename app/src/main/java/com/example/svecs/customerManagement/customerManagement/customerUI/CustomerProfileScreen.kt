@@ -57,7 +57,6 @@ import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 import com.example.svecs.ui.theme.SuccessGreen
 
 /**
- * Screen matching Flowcharts 2 & 3:
  * - View and Update Profile
  * - Delete Account
  */
@@ -71,12 +70,11 @@ fun CustomerProfileScreen(
     var isEditing by remember { mutableStateOf(false) }
 
     // Edit form input state
-    var editName by remember { mutableStateOf(customer?.name ?: "") }
-    var editPhone by remember { mutableStateOf(customer?.phoneNumber ?: "") }
-    var editAddress by remember { mutableStateOf(customer?.address ?: "") }
+    var editName by remember { mutableStateOf(customer?.customerName ?: "") }
+    var editPhone by remember { mutableStateOf(customer?.telephoneNumber ?: "") }
+    var editAddress by remember { mutableStateOf(customer?.customerAddress ?: "") }
     var editPassword by remember { mutableStateOf("") }
 
-    // Mock active order state toggle for testing flowchart condition
     var simulateActiveOrder by remember { mutableStateOf(false) }
 
     val scrollState = rememberScrollState()
@@ -94,7 +92,6 @@ fun CustomerProfileScreen(
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Page Title matching Flowchart
             Text(
                 text = "View and Update Profile",
                 style = MaterialTheme.typography.headlineMedium,
@@ -155,9 +152,9 @@ fun CustomerProfileScreen(
                             if (!isEditing) {
                                 OutlinedButton(
                                     onClick = {
-                                        editName = customer.name
-                                        editPhone = customer.phoneNumber
-                                        editAddress = customer.address
+                                        editName = customer.customerName
+                                        editPhone = customer.telephoneNumber
+                                        editAddress = customer.customerAddress
                                         editPassword = ""
                                         isEditing = true
                                     },
@@ -173,11 +170,11 @@ fun CustomerProfileScreen(
                         HorizontalDivider()
 
                         if (!isEditing) {
-                            // --- VIEW PROFILE MODE (Flowchart: Display customer profile) ---
-                            ProfileItem(label = "Name", value = customer.name, icon = Icons.Default.Person)
-                            ProfileItem(label = "Email", value = customer.email, icon = Icons.Default.Email)
-                            ProfileItem(label = "Phone Number", value = customer.phoneNumber, icon = Icons.Default.Phone)
-                            ProfileItem(label = "Address", value = customer.address, icon = Icons.Default.Home)
+                            // --- VIEW PROFILE MODE  ---
+                            ProfileItem(label = "Name", value = customer.customerName, icon = Icons.Default.Person)
+                            ProfileItem(label = "Email", value = customer.emailAddress, icon = Icons.Default.Email)
+                            ProfileItem(label = "Phone Number", value = customer.telephoneNumber, icon = Icons.Default.Phone)
+                            ProfileItem(label = "Address", value = customer.customerAddress, icon = Icons.Default.Home)
 
                             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
@@ -198,7 +195,7 @@ fun CustomerProfileScreen(
                             }
 
                         } else {
-                            // --- UPDATE PROFILE MODE (Flowchart: Customer chooses to update profile) ---
+                            // --- UPDATE PROFILE MODE ---
                             Text(
                                 text = "Update Profile Form",
                                 fontWeight = FontWeight.Bold,
@@ -214,9 +211,8 @@ fun CustomerProfileScreen(
                                 shape = RoundedCornerShape(12.dp)
                             )
 
-                            // Read-only Email display as per flowchart (Email is not updated here)
                             OutlinedTextField(
-                                value = customer.email,
+                                value = customer.emailAddress,
                                 onValueChange = {},
                                 enabled = false,
                                 label = { Text("Email (Read-only)") },
@@ -281,7 +277,7 @@ fun CustomerProfileScreen(
                             }
                         }
 
-                        // Message Banner (Flowchart ERROR & Success messages)
+                        // ERROR & Success messages
                         viewModel.errorMessage?.let { msg ->
                             Box(
                                 modifier = Modifier
@@ -318,7 +314,7 @@ fun CustomerProfileScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // --- Flowchart 3: DELETE ACCOUNT SECTION ---
+                // --- DELETE ACCOUNT SECTION ---
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -383,7 +379,7 @@ fun CustomerProfileScreen(
         }
     }
 
-    // --- DELETE CONFIRMATION DIALOG (Flowchart: Display delete confirmation) ---
+    // --- DELETE CONFIRMATION DIALOG ---
     if (viewModel.showDeleteConfirmationDialog) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissDeleteConfirmation() },

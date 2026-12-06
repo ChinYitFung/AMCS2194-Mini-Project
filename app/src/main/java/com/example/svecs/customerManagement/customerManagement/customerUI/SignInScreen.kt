@@ -52,8 +52,8 @@ fun SignInScreen(
     onSignInSuccess: () -> Unit = {},
     onNavigateToRegister: () -> Unit = {}
 ) {
-    var email by remember { mutableStateOf("john@example.com") }
-    var password by remember { mutableStateOf("password123") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
 
     val scrollState = rememberScrollState()
 
