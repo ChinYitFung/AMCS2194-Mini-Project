@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.data.customer
+package com.example.svecs.data
 
 import com.example.svecs.customer.model.Customer
 
