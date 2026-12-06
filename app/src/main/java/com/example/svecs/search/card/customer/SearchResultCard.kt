@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.card
+package com.example.svecs.search.card.customer
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth

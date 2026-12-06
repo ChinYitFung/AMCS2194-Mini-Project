@@ -19,7 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.svecs.catalogue.card.isPromotionAvailable
+import com.example.svecs.search.card.customer.isPromotionAvailable
 import com.example.svecs.catalogue.data.category.ChiliSauce
 import com.example.svecs.catalogue.data.product.ChiliSauceA
 import com.example.svecs.catalogue.logic.Promotion
