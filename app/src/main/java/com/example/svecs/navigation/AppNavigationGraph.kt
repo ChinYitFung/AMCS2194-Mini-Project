@@ -18,6 +18,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.svecs.UserRole
+import com.example.svecs.UserRole.CUSTOMER
 import com.example.svecs.catalogue.screen.customer.HomeScreen
 import com.example.svecs.catalogue.screen.customer.ProductScreen
 import com.example.svecs.catalogue.screen.customer.SearchResultScreen
@@ -27,6 +29,8 @@ import com.example.svecs.customerManagement.customerManagement.customerUI.Custom
 import com.example.svecs.customerManagement.customerManagement.customerUI.RegisterAccountScreen
 import com.example.svecs.customerManagement.customerManagement.customerUI.SignInScreen
 import com.example.svecs.payment.PaymentHistory
+import com.example.svecs.payment.ReceiptDetails
+import com.example.svecs.payment.ReceiptDetails_Test
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 
 @Composable
@@ -143,7 +147,14 @@ fun AppNavigationGraph(
         }
 
         composable(route = "History") {
-            PaymentHistory(navController)
+//            PaymentHistory(navController)
+            ReceiptDetails_Test(
+                onNavigateToReceiptDetails = {navController.navigate("ReceiptDetails")},
+                navController = navController
+            )
+        }
+        composable(route = "ReceiptDetails") {
+            ReceiptDetails(userRole = CUSTOMER, navController = navController)
         }
 
         composable(route = "Dashboard") {

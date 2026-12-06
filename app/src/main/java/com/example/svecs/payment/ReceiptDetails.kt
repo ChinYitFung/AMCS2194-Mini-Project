@@ -26,13 +26,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.example.svecs.UserRole
+import com.example.svecs.navigation.AppBottomBar
+import com.example.svecs.navigation.NavigationBarItem
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReceiptDetails(
-    userRole: UserRole = UserRole.CUSTOMER
+    userRole: UserRole = UserRole.CUSTOMER,
+    navController : NavHostController
 ) {
     val paymentDetails = listOf("Item", "Quantity", "Payment\nMethod ", "Subtotal ", "SST ", "Date ", "Time ", "Status ")
     var remark by remember { mutableStateOf("") }
@@ -47,11 +52,17 @@ fun ReceiptDetails(
                 title = { Text("Details") },
                 navigationIcon = {
                     IconButton(
-                        onClick = { /*TODO*/ }
+                        onClick = { navController.popBackStack() }
                     ) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }
+            )
+        },
+        bottomBar = {
+            AppBottomBar(
+                navController = navController,
+                selectedDestination = NavigationBarItem.HISTORY
             )
         }
     ) { innerPadding ->
@@ -124,5 +135,5 @@ fun ReceiptDetails(
 @Preview
 @Composable
 fun ReceiptDetails_Preview() {
-    ReceiptDetails()
+    ReceiptDetails(navController = rememberNavController())
 }

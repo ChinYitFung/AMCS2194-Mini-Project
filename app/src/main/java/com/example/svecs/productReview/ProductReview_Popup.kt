@@ -1,4 +1,4 @@
-package com.example.svecs.customerReview
+package com.example.svecs.productReview
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
