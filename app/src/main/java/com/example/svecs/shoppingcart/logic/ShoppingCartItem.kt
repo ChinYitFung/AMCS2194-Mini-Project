@@ -11,5 +11,5 @@ data class ShoppingCartItem(
     @SerialName("Product")
     val product: SearchResult,
     @SerialName("Customer")
-    val customer: Customer
+    val customer: ShoppingCartCustomer
 )

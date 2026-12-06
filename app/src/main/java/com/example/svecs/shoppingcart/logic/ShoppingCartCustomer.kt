@@ -3,6 +3,6 @@ package com.example.svecs.shoppingcart.logic
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Customer(
+data class ShoppingCartCustomer(
     val customerId : Int
 )
