@@ -52,8 +52,8 @@ import com.example.svecs.R
 import com.example.svecs.data.JohnDoe
 import com.example.svecs.error.enumerator.ErrorType
 import com.example.svecs.error.screen.ErrorScreen
-import com.example.svecs.navigation.customer.AppBottomBar
-import com.example.svecs.navigation.customer.NavigationBarItem
+import com.example.svecs.navigation.AppBottomBar
+import com.example.svecs.navigation.NavigationBarItem
 import com.example.svecs.network.enumerator.NetworkState
 import com.example.svecs.network.screen.NetworkOfflineScreen
 import com.example.svecs.product.logic.isProductLowInStock
