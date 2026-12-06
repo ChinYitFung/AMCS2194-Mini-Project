@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.screen
+package com.example.svecs.error.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

@@ -11,10 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -59,7 +57,7 @@ import com.example.svecs.R
 import com.example.svecs.catalogue.error.ErrorType
 import com.example.svecs.catalogue.logic.getCategories
 import com.example.svecs.catalogue.model.Category
-import com.example.svecs.catalogue.screen.ErrorScreen
+import com.example.svecs.error.screen.ErrorScreen
 import com.example.svecs.catalogue.screen.LoadingScreen
 import com.example.svecs.catalogue.screen.NetworkOfflineScreen
 import com.example.svecs.navigation.AppBottomBar
