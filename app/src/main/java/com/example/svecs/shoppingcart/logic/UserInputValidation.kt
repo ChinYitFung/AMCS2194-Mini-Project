@@ -2,7 +2,7 @@ package com.example.svecs.shoppingcart.logic
 
 import com.example.svecs.shoppingcart.exception.BeyondProductQuantityException
 import com.example.svecs.shoppingcart.exception.InvalidUserInputException
-import com.example.svecs.catalogue.logic.exception.NoUserInputException
+import com.example.svecs.shoppingcart.exception.NoUserInputException
 
 fun isInputQuantityValid(input : String, productQuantity : Int, editCart : Boolean = false) : Boolean {
     // Checks whether the input quantity is null/empty
