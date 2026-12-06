@@ -1,7 +1,7 @@
 package com.example.svecs.catalogue.data.product
 
 import com.example.svecs.product.model.Product
-import com.example.svecs.catalogue.model.ProductImage
+import com.example.svecs.productimage.model.ProductImage
 
 object ChiliSauceC {
     val product = Product(
