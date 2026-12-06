@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.screen.customer
+package com.example.svecs.product.screen
 
 import android.net.ConnectivityManager
 import android.net.Network
