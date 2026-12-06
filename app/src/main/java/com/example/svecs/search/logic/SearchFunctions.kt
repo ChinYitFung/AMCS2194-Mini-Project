@@ -1,5 +1,6 @@
-package com.example.svecs.catalogue.logic.search
+package com.example.svecs.search.logic
 
+import com.example.svecs.catalogue.logic.search.product.Product
 import com.example.svecs.catalogue.logic.search.promotion.Promotion
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
@@ -14,7 +15,7 @@ suspend fun searchProducts(
     searchCriteriaState: String? = null,
     categoryIdState: Int? = null,
     findPromotionState: Boolean = false
-) : List<com.example.svecs.catalogue.logic.search.product.Product>? {
+) : List<Product>? {
     // Initialises the 'Supabase' client with the 'supabaseUrl' and 'supabaseKey' from 'tokens.xml'
     val supabase = createSupabaseClient(
         supabaseUrl = supabaseUrl, // R.string.supabase_db_name
@@ -25,11 +26,11 @@ suspend fun searchProducts(
 
     // Initialises a mutable list
     // Note: 'listOf' is read-only, so 'mutableListOf' must be used.
-    val conversionList = mutableListOf<com.example.svecs.catalogue.logic.search.product.Product>()
+    val conversionList = mutableListOf<Product>()
 
     // Search results
     // If searchResults == null, then the search results are not fetched yet.
-    var searchResults : List<com.example.svecs.catalogue.logic.search.product.Product>? = null
+    var searchResults : List<Product>? = null
 
     // Retrieves a list of promotions from the cloud database as a background thread
     withContext(Dispatchers.IO) {
@@ -70,7 +71,7 @@ suspend fun searchProducts(
                 // Parses each promotion into products
                 promotions.forEach { promotion ->
                     conversionList.add(
-                        com.example.svecs.catalogue.logic.search.product.Product(
+                        Product(
                             productId = promotion.productId,
                             productName = promotion.product.productName,
                             quantity = promotion.product.quantity,
@@ -116,7 +117,7 @@ suspend fun searchProducts(
                         filter {
                             eq("categoryId", categoryIdState)
                         }
-                    }.decodeList<com.example.svecs.catalogue.logic.search.product.Product>()
+                    }.decodeList<Product>()
             } else if(searchCriteriaState != null) {
                 searchResults = supabase.from("Product")
                     .select(
@@ -144,7 +145,7 @@ suspend fun searchProducts(
                         filter {
                             ilike("productName", "%$searchCriteriaState%")
                         }
-                    }.decodeList<com.example.svecs.catalogue.logic.search.product.Product>()
+                    }.decodeList<Product>()
             } else {
                 // Does nothing
             }

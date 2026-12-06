@@ -42,7 +42,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.svecs.R
 import com.example.svecs.search.card.customer.SearchResultCard
 import com.example.svecs.error.enumerator.ErrorType
-import com.example.svecs.catalogue.logic.search.searchProducts
+import com.example.svecs.search.logic.searchProducts
 import com.example.svecs.error.screen.ErrorScreen
 import com.example.svecs.network.screen.NetworkOfflineScreen
 import com.example.svecs.network.enumerator.NetworkState
