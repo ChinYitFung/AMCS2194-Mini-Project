@@ -12,7 +12,7 @@ suspend fun getShoppingCarts(
     supabaseKey : String,
     //productId : Int,
     customerId: Int,
-) : List<ShoppingCart>? {
+) : List<ShoppingCartItem>? {
     // Initialises the 'Supabase' client with the 'supabaseUrl' and 'supabaseKey' from 'tokens.xml'
     val supabase = createSupabaseClient(
         supabaseUrl = supabaseUrl,
@@ -22,7 +22,7 @@ suspend fun getShoppingCarts(
     }
 
     // Declares and initialises variable(s)
-    var shoppingCarts : List<ShoppingCart>? = null
+    var shoppingCarts : List<ShoppingCartItem>? = null
 
     // Retrieves a list of promotions from the cloud database as a background thread
     withContext(Dispatchers.IO) {
@@ -61,7 +61,7 @@ suspend fun getShoppingCarts(
                         eq("customerId", customerId)
                     }
                 }
-                .decodeList<ShoppingCart>()
+                .decodeList<ShoppingCartItem>()
         } catch (e: Exception) {
             throw e
         }

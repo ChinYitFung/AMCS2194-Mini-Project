@@ -6,7 +6,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ShoppingCart(
+data class ShoppingCartItem(
     val productId: Int,
     val quantity: Int,
     @SerialName("Product")
