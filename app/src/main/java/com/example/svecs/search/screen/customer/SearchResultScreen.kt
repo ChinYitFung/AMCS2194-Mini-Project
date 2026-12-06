@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.screen.customer
+package com.example.svecs.search.screen.customer
 
 import android.net.ConnectivityManager
 import android.net.Network
@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.svecs.R
+import com.example.svecs.catalogue.logic.search.product.Product
 import com.example.svecs.search.card.customer.SearchResultCard
 import com.example.svecs.error.enumerator.ErrorType
 import com.example.svecs.search.logic.searchProducts
@@ -95,7 +96,7 @@ fun SearchResultScreen(
     // Note: Must use 'by remember'. Otherwise, the GUI won't work at alL!
     // Search results
     // If searchResults == null, then the search results are not fetched yet.
-    var searchResults : List<com.example.svecs.catalogue.logic.search.product.Product>? = remember {null}
+    var searchResults : List<Product>? = remember {null}
     var isLoading by remember {mutableStateOf(false)}   // To show the circular progress indicator
     var errorType : ErrorType? = remember {null}    // Just trigger error from here :P
     /*var isError by remember {mutableStateOf(false)}  // To indicate there is an error*/

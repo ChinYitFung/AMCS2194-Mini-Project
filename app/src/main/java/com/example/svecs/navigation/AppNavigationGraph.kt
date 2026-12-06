@@ -21,7 +21,7 @@ import androidx.navigation.navArgument
 import com.example.svecs.UserRole.CUSTOMER
 import com.example.svecs.catalogue.screen.customer.HomeScreen
 import com.example.svecs.product.screen.ProductScreen
-import com.example.svecs.catalogue.screen.customer.SearchResultScreen
+import com.example.svecs.search.screen.customer.SearchResultScreen
 import com.example.svecs.catalogue.screen.customer.SearchScreen
 import com.example.svecs.customerManagement.customerManagement.customerUI.CustomerProfileScreen
 import com.example.svecs.customerManagement.customerManagement.customerUI.CustomerViewModel
