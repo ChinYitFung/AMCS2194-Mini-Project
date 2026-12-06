@@ -66,7 +66,7 @@ suspend fun searchProducts(
                         )
                     """.trimIndent()
                         )
-                    ).decodeList<Promotion>()
+                    ).decodeList<PromotionResult>()
                 // Parses each promotion into products
                 promotions.forEach { promotion ->
                     conversionList.add(
