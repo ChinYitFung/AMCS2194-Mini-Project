@@ -19,5 +19,5 @@ data class PromotionResult(
     /*@Contextual val startDate : java.time.LocalDate,
     @Contextual val endDate : java.time.LocalDate,*/
     @SerialName("Product")
-    val product : Product
+    val product : ProductResult
 )

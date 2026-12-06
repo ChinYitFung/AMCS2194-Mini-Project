@@ -6,7 +6,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Product(
+data class ProductResult(
     val productName : String,
     @SerialName("Category")
     val category : Category,
