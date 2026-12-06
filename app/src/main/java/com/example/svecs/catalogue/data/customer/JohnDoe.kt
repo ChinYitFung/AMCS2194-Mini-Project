@@ -1,6 +1,6 @@
 package com.example.svecs.catalogue.data.customer
 
-import com.example.svecs.catalogue.model.Customer
+import com.example.svecs.customer.model.Customer
 
 object JohnDoe {
     val customer = Customer(
