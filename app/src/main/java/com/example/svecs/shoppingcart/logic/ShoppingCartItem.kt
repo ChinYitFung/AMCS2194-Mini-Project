@@ -1,6 +1,5 @@
 package com.example.svecs.shoppingcart.logic
 
-import com.example.svecs.catalogue.logic.Customer
 import com.example.svecs.search.logic.SearchResult
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.logic
+package com.example.svecs.shoppingcart.logic
 
 import kotlinx.serialization.Serializable
 
