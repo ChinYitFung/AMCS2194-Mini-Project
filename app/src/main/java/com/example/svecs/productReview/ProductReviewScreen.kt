@@ -140,7 +140,15 @@ fun ProductReviewList(reviews: List<ProductReview>, modifier: Modifier = Modifie
 @Composable fun PRS_Preview() {
     val sampleReviews = listOf(
         ProductReview(starRating = 5, reviewDate = "2026-03-31", comment = "Spicy and delicious!"),
-        ProductReview(starRating = 4, reviewDate = "2026-03-30", comment = "Good quality sauce.")
+        ProductReview(starRating = 4, reviewDate = "2026-03-30",
+            comment = "Good quality sauce. Not only was it delicious, the texture and viscosity were impressive. The moment that first drop hits your tongue, everything else in the room fades into the background. It isn’t just a condiment; it is liquid velvet, striking the exact, elusive balance between rich umami depth, bright acidity, and a slow, creeping warmth that lingers right at the back of your throat. It clings to every bite like a custom-tailored coat, turning a simple Tuesday night meal into something you’d happily drive across town for. Honestly, whatever you put it on becomes merely a vehicle for getting more of this sauce into your mouth—and you won't even feel guilty about dragging a piece of bread across the plate to wipe up the very last streak."
+        ),
+        ProductReview(starRating = 5, reviewDate = "2026-03-31", comment = "Spicy and delicious!"),
+        ProductReview(starRating = 5, reviewDate = "2026-03-31", comment = "Spicy and delicious!"),
+        ProductReview(starRating = 5, reviewDate = "2026-03-31", comment = "Spicy and delicious!"),
+        ProductReview(starRating = 5, reviewDate = "2026-03-31", comment = "Spicy and delicious!"),
+        ProductReview(starRating = 5, reviewDate = "2026-03-31", comment = "Spicy and delicious!"),
+        ProductReview(starRating = 5, reviewDate = "2026-03-31", comment = "Spicy and delicious!"),
     )
     Scaffold(
         topBar = {
