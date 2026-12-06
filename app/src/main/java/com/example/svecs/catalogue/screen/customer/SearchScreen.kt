@@ -62,7 +62,7 @@ import com.example.svecs.catalogue.screen.LoadingScreen
 import com.example.svecs.catalogue.screen.NetworkOfflineScreen
 import com.example.svecs.navigation.AppBottomBar
 import com.example.svecs.navigation.NavigationBarItem
-import com.example.svecs.network.NetworkState
+import com.example.svecs.network.enumerator.NetworkState
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

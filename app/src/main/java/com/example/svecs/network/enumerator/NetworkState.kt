@@ -1,4 +1,4 @@
-package com.example.svecs.network
+package com.example.svecs.network.enumerator
 
 enum class NetworkState(
     val networkStateMsg: String,

@@ -65,7 +65,7 @@ import com.example.svecs.error.screen.ErrorScreen
 import com.example.svecs.catalogue.screen.NetworkOfflineScreen
 import com.example.svecs.catalogue.view.Base64ImageViewer
 import com.example.svecs.catalogue.view.ProductBriefDetailsView
-import com.example.svecs.network.NetworkState
+import com.example.svecs.network.enumerator.NetworkState
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 import kotlinx.coroutines.launch
 

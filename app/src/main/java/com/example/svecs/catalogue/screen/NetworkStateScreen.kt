@@ -15,7 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.svecs.R
-import com.example.svecs.network.NetworkState
+import com.example.svecs.network.enumerator.NetworkState
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 
 @Composable
