@@ -6,7 +6,7 @@ import com.example.svecs.catalogue.data.product.ChiliSauceA
 import com.example.svecs.catalogue.logic.Customer
 import com.example.svecs.catalogue.logic.Promotion
 import com.example.svecs.catalogue.logic.search.product.Product
-import com.example.svecs.catalogue.logic.shoppingcart.ShoppingCart
+import com.example.svecs.shoppingcart.logic.ShoppingCart
 
 object ShoppingCartCustomer1 {
     val shoppingCartA = ShoppingCart(

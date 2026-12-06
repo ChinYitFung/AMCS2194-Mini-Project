@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.logic.shoppingcart
+package com.example.svecs.shoppingcart.logic
 
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest

@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.logic.shoppingcart
+package com.example.svecs.shoppingcart.logic
 
 import com.example.svecs.catalogue.logic.Customer
 import com.example.svecs.catalogue.logic.search.product.Product
