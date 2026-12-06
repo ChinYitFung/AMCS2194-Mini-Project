@@ -1,6 +1,6 @@
 package com.example.svecs.catalogue.data.product
 
-import com.example.svecs.catalogue.model.Product
+import com.example.svecs.product.model.Product
 import com.example.svecs.catalogue.model.ProductImage
 
 object ChiliSauceC {
