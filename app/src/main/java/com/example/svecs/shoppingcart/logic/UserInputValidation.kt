@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.logic.validation
+package com.example.svecs.shoppingcart.logic
 
 import com.example.svecs.catalogue.logic.exception.BeyondProductQuantityException
 import com.example.svecs.catalogue.logic.exception.InvalidUserInputException

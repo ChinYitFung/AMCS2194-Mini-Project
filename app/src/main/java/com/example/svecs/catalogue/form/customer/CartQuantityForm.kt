@@ -31,7 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.svecs.R
-import com.example.svecs.catalogue.logic.validation.isInputQuantityValid
+import com.example.svecs.shoppingcart.logic.isInputQuantityValid
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
