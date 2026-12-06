@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.model
+package com.example.svecs.promotion.model
 
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Contextual

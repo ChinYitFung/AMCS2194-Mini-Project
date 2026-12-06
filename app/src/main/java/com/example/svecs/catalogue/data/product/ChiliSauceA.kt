@@ -2,7 +2,7 @@ package com.example.svecs.catalogue.data.product
 
 import com.example.svecs.catalogue.data.category.ChiliSauce
 import com.example.svecs.product.model.Product
-import com.example.svecs.catalogue.model.Promotion
+import com.example.svecs.promotion.model.Promotion
 import kotlinx.datetime.LocalDate
 
 object ChiliSauceA {
