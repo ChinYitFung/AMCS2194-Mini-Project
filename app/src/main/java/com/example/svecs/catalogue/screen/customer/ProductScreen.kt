@@ -1,0 +1,441 @@
+package com.example.svecs.catalogue.screen.customer
+
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import com.example.svecs.R
+import com.example.svecs.catalogue.data.product.ChiliSauceA
+import com.example.svecs.catalogue.error.ErrorType
+import com.example.svecs.catalogue.form.customer.CartQuantityForm
+import com.example.svecs.catalogue.logic.exception.DuplicateDataException
+import com.example.svecs.catalogue.logic.product.Product
+import com.example.svecs.catalogue.logic.product.getProduct
+import com.example.svecs.catalogue.screen.ErrorScreen
+import com.example.svecs.catalogue.screen.NetworkOfflineScreen
+import com.example.svecs.catalogue.view.Base64ImageViewer
+import com.example.svecs.catalogue.view.ProductBriefDetailsView
+import com.example.svecs.network.NetworkState
+import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ProductScreen(
+    navController: NavHostController,
+    productId: Int,  // Always fetch from the database since we don't know when the product's details will be updated.
+    preview : Boolean = LocalInspectionMode.current
+) {
+    // Declares a network request
+    val networkRequest = NetworkRequest.Builder()
+        .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        .addTransportType(NetworkCapabilities.TRANSPORT_ETHERNET)
+        .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+        .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+        .build()
+
+    // Coroutine scope
+    val scope = rememberCoroutineScope()
+
+    // Gets the local context
+    val context = LocalContext.current
+
+    // For Supabase
+    val supabaseUrl = stringResource(R.string.supabase_db_name)
+    val supabaseKey = stringResource(R.string.supabase_db_key)
+
+    // Sets a common Modifier
+    val modifier = Modifier
+        .fillMaxSize()
+        .padding(16.dp)
+
+    // Remembers the scrolling state
+    val scrollState = rememberScrollState()
+
+    // For the modal bottom sheet state
+    var showBottomSheet by remember {mutableStateOf(false)}
+    // Declares and initialises necessary variables
+    var cartQuantity : Int? = remember { null }
+
+    // Buying this product now?
+    // Directly go the payment page
+    var buy by remember {mutableStateOf(false)}
+
+    // Declares and initialises necessary variables
+    var isLoading by remember {mutableStateOf(false)}
+    var connected = rememberSaveable {false}
+    var product : Product? = remember {
+        if(preview) ChiliSauceA.details else null
+    }
+
+    // For errors
+    var exception : Exception? = remember {null}
+    var errorType : ErrorType? = remember {null}
+
+    // Defines local functions
+    suspend fun loadProduct() {
+        if(connected) {
+            isLoading = true
+            try {
+                product = getProduct(
+                    supabaseUrl = supabaseUrl,
+                    supabaseKey = supabaseKey,
+                    productId = productId
+                )
+                // Clears all the errors
+                exception = null
+                errorType = null
+            } catch (e: DuplicateDataException) {
+                // Keeps a record of the error
+                exception = e
+                errorType = ErrorType.DB_PRIMARY_KEY_NOT_UNIQUE
+            } catch (e: Exception) {
+                // Keeps a record of the error
+                exception = e
+                errorType = ErrorType.SUPABASE_ERROR
+            }
+            isLoading = false
+        } else {
+            // Displays a message to indicate that the device has no Internet connection.
+            Toast
+                .makeText(
+                    context,
+                    "But, you're offline...",
+                    Toast.LENGTH_SHORT)
+                .show()
+        }
+    }
+
+    fun onRetry() {
+        scope.launch {
+            loadProduct()
+        }
+    }
+
+    val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            // Network is available for use.
+            connected = true
+            // Add this 'if' statement to prevent the list from being fetched multiple times
+            if(product == null) {
+                onRetry()
+            }
+        }
+
+        override fun onUnavailable() {
+            connected = false
+        }
+    }
+    val connectivityManager = context.getSystemService(ConnectivityManager::class.java)
+    connectivityManager.registerNetworkCallback(networkRequest, networkCallback)
+
+    // GUI
+    // Graphical user interface (GUI)
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text("Product")
+                },
+                navigationIcon = {
+                    IconButton(
+                        onClick = {navController.popBackStack()}
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.outline_arrow_back_24),
+                            contentDescription = "Go back to the previous screen"
+                        )
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            BottomAppBar(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Button(
+                        onClick = {
+                            buy = true  // Indicate that the user buys the product directly
+                            showBottomSheet = true
+                        },
+                        colors = ButtonDefaults.filledTonalButtonColors(),
+                        enabled = !isLoading    // Disbale the button when the product's details are being fetched.
+                    ) {
+                        Text("Buy now")
+                    }
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    Button(
+                        onClick = {
+                            buy = false
+                            showBottomSheet = true
+                        },
+                        enabled = !isLoading
+                    ) {
+                        Text(if(cartQuantity == null) "Add to cart" else "Change quantity")
+                    }
+                }
+            }
+        }
+    ) {
+        innerPadding ->
+        PullToRefreshBox(
+            modifier = Modifier
+                .padding(innerPadding),
+            //.padding(8.dp)
+            isRefreshing = isLoading,
+            onRefresh = {
+                onRetry()
+            }
+        ) {
+            when {
+                isLoading ->
+                    Column(
+                        modifier = modifier
+                            .verticalScroll(scrollState),
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                            text = "Please wait..."
+                        )
+                    }
+                /* Checks whether the device is disconnected and the list of promotions is not loaded yet
+                 * Otherwise, the offline screen will show up even after the list is loaded.
+                 */
+                // Bypass the offline screen if the screen is being previewed on Android Studio
+                !connected && !LocalInspectionMode.current ->
+                    NetworkOfflineScreen(
+                        networkState = NetworkState.OFFLINE,
+                        onRetry = { onRetry() },
+                        modifier = modifier
+                            .verticalScroll(scrollState)
+                    )
+                exception != null ->
+                    ErrorScreen(
+                        modifier = modifier
+                            .verticalScroll(scrollState),
+                        exception = exception!!,
+                        errorType = errorType!!,  // !! stands for non-null asserted call
+                        onRetry = { onRetry() }
+                    )
+                product == null ->
+                    Column(
+                        modifier = modifier
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        // for debugging
+                        Text(productId.toString())
+
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                            text = "Product unavailable."
+                        )
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                            text = "Do refresh to see if it is available now."
+                        )
+                    }
+                else ->
+                    Column(
+                        modifier = Modifier
+                            .verticalScroll(scrollState)
+                    ) {
+                        Base64ImageViewer(
+                            modifier = modifier
+                                .clip(MaterialTheme.shapes.extraLarge),
+                            imageBytes = product!!.productImage?.imageBytes
+                        )
+
+                        ProductBriefDetailsView(
+                            modifier = modifier,
+                            productName = product!!.productName,
+                            categoryName = product!!.category.categoryName,
+                            quantity = product!!.quantity,
+                            price = product!!.price,
+                            promotion = product!!.promotion
+                        )
+
+                        Column(
+                            modifier = modifier
+                        ) {
+                            Text(
+                                text = "Description",
+                                fontSize = MaterialTheme.typography.titleLarge.fontSize
+                            )
+
+                            Spacer(
+                                modifier = Modifier
+                                    .height(8.dp)
+                                    .fillMaxWidth()
+                            )
+
+                            Text(
+                                text = product?.productDescription ?: "No description available."
+                            )
+                        }
+
+                        Text(
+                            modifier = modifier,
+                            text = "Decide smarter",
+                            fontSize = MaterialTheme.typography.titleLarge.fontSize
+                        )
+
+                        ListItem(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(
+                                    enabled = true,
+                                    onClick = {
+                                        //navController.navigate("SearchResultScreen?searchCriteria=null&categoryId=${category.categoryId}/false")
+                                    }
+                                ),
+                            leadingContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(shape = CircleShape)
+                                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(R.drawable.outline_compare_arrows_24),
+                                        contentDescription = "Compare between products",
+                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
+                                    )
+                                }
+                            },
+                            headlineContent = {
+                                Text(
+                                    text = "Compare between products"
+                                )
+                            }
+                        )
+                        ListItem(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(
+                                    enabled = true,
+                                    onClick = {
+                                        //navController.navigate("SearchResultScreen?searchCriteria=null&categoryId=${category.categoryId}/false")
+                                    }
+                                ),
+                            leadingContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(shape = CircleShape)
+                                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(R.drawable.outline_reviews_24),
+                                        contentDescription = "See the reviews",
+                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
+                                    )
+                                }
+                            },
+                            headlineContent = {
+                                Text(
+                                    text = "See the reviews"
+                                )
+                            }
+                        )
+                    }
+            }
+            // The following bottom sheet will be displayed when the user is adding the product to the cart
+            // Put here to avoid other UI elements from recomposing
+            CartQuantityForm(
+                productQuantity = product?.quantity ?: 0,   // Leave zero to avoid UI errors
+                cartQuantity = cartQuantity,
+                buy = buy,
+                show = showBottomSheet,
+                onDismissRequest = {
+                    showBottomSheet = false
+                }
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Product screen - Light theme")
+@Composable
+fun Preview_ProductScreen_LightTheme() {
+    SingleVendorECommerceSystemTheme {
+        ProductScreen(
+            navController = rememberNavController(),
+            productId = 1
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Product screen - Dark theme")
+@Composable
+fun Preview_ProductScreen_DarkTheme() {
+    SingleVendorECommerceSystemTheme(darkTheme = true) {
+        ProductScreen(
+            navController = rememberNavController(),
+            productId = 1
+        )
+    }
+}
