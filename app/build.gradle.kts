@@ -56,7 +56,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.datetime)
     // Adds the dependencies for Supabase
-    implementation(platform("io.github.jan-tennert.supabase:bom:3.1.1"))
+    implementation(platform("io.github.jan-tennert.supabase:bom:3.9.0"))
     implementation("io.github.jan-tennert.supabase:postgrest-kt")
-    implementation("io.ktor:ktor-client-android:3.1.0")
+    implementation("io.ktor:ktor-client-android:3.6.2")
 }
