@@ -1,6 +1,6 @@
 package com.example.svecs.catalogue.logic.product
 
-import com.example.svecs.catalogue.model.Category
+import com.example.svecs.category.model.Category
 import com.example.svecs.catalogue.logic.ProductImage
 import com.example.svecs.catalogue.logic.Promotion
 import kotlinx.serialization.SerialName
