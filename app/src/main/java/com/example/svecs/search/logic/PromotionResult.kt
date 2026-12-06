@@ -1,6 +1,5 @@
 package com.example.svecs.search.logic
 
-import com.example.svecs.catalogue.logic.search.promotion.Product
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
