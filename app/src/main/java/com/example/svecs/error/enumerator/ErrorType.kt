@@ -1,4 +1,4 @@
-package com.example.svecs.catalogue.error
+package com.example.svecs.error.enumerator
 
 enum class ErrorType(
     val errorMsg : String,
