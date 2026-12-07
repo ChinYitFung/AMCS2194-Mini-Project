@@ -22,14 +22,19 @@ import androidx.navigation.navArgument
 import com.example.svecs.UserRole
 import com.example.svecs.adminManagement.adminUI.AdminDashboardScreen
 import com.example.svecs.auth.SignInScreen
-import com.example.svecs.catalogue.screen.customer.HomeScreen
-import com.example.svecs.catalogue.screen.customer.ProductScreen
-import com.example.svecs.catalogue.screen.customer.SearchResultScreen
-import com.example.svecs.catalogue.screen.customer.SearchScreen
 import com.example.svecs.customerManagement.customerUI.CustomerProfileScreen
 import com.example.svecs.customerManagement.customerUI.CustomerViewModel
 import com.example.svecs.customerManagement.customerUI.RegisterAccountScreen
-import com.example.svecs.payment.PaymentHistory
+import com.example.svecs.order.screen.customer.OrderDetailScreen
+import com.example.svecs.order.screen.customer.OrdersScreen
+import com.example.svecs.payment.ReceiptDetails
+import com.example.svecs.payment.ReceiptDetails_Test
+import com.example.svecs.product.screen.customer.ProductScreen
+import com.example.svecs.productReview.ProductReviewScreen
+import com.example.svecs.screen.master.customer.HomeScreen
+import com.example.svecs.search.screen.customer.SearchResultScreen
+import com.example.svecs.shoppingcart.screen.customer.CheckOutScreen
+import com.example.svecs.shoppingcart.screen.customer.ShoppingCartScreen
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 
 @Composable
@@ -48,8 +53,23 @@ fun AppNavigationGraph(
                 HomeScreen(navController)
             }
 
-            composable("Search") {
-                SearchScreen(navController)
+            composable("Cart") {
+                ShoppingCartScreen(navController, 1)
+            }
+
+            composable(
+                route = "CheckOutScreen/{customerId}",
+                arguments = listOf(
+                    navArgument("customerId") {
+                        type = NavType.IntType
+                    }
+                )
+            ) { backStackEntry ->
+                val args = backStackEntry.arguments
+                CheckOutScreen(
+                    navController = navController,
+                    customerId = args?.getInt("customerId") ?: 0
+                )
             }
 
             composable(
@@ -69,7 +89,6 @@ fun AppNavigationGraph(
                 )
             ) { backStackEntry ->
                 val args = backStackEntry.arguments
-
                 SearchResultScreen(
                     navController = navController,
                     searchCriteria = args?.getString("searchCriteria"),
@@ -79,18 +98,43 @@ fun AppNavigationGraph(
             }
 
             composable(
-                route = "ProductScreen/{productId}",
+                route = "ProductScreen/{productId}/{customerId}",
                 arguments = listOf(
                     navArgument("productId") {
+                        type = NavType.IntType
+                    },
+                    navArgument("customerId") {
                         type = NavType.IntType
                     }
                 )
             ) { backStackEntry ->
                 val args = backStackEntry.arguments
-
                 ProductScreen(
                     navController = navController,
-                    productId = args?.getInt("productId") ?: 0
+                    productId = args?.getInt("productId") ?: 0,
+                    customerId = args?.getInt("customerId") ?: 0
+                )
+            }
+
+            composable(route = "Orders") {
+                OrdersScreen(
+                    navController = navController,
+                    customerId = 1
+                )
+            }
+
+            composable(
+                route = "OrderDetailScreen/{orderId}",
+                arguments = listOf(
+                    navArgument("orderId") {
+                        type = NavType.IntType
+                    }
+                )
+            ) { backStackEntry ->
+                val args = backStackEntry.arguments
+                OrderDetailScreen(
+                    navController = navController,
+                    orderId = args?.getInt("orderId") ?: 0
                 )
             }
 
@@ -115,9 +159,7 @@ fun AppNavigationGraph(
                             when (authScreenState) {
                                 0 -> SignInScreen(
                                     viewModel = customerViewModel,
-                                    onSignInSuccess = {
-                                        // Logged in successfully -> Profile view renders automatically
-                                    },
+                                    onSignInSuccess = {},
                                     onNavigateToRegister = {
                                         customerViewModel.clearMessages()
                                         authScreenState = 1
@@ -147,7 +189,14 @@ fun AppNavigationGraph(
             }
 
             composable(route = "History") {
-                PaymentHistory(navController)
+                ReceiptDetails_Test(
+                    onNavigateToReceiptDetails = { navController.navigate("ReceiptDetails") },
+                    navController = navController
+                )
+            }
+
+            composable(route = "ReceiptDetails") {
+                ReceiptDetails(userRole = UserRole.CUSTOMER, navController = navController)
             }
 
             composable(route = "Dashboard") {
@@ -168,6 +217,10 @@ fun AppNavigationGraph(
                         AdminDashboardScreen()
                     }
                 }
+            }
+
+            composable(route = "Reviews") {
+                ProductReviewScreen(navController = navController)
             }
         }
     }
