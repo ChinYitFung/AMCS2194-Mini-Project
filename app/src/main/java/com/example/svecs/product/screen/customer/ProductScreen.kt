@@ -387,6 +387,7 @@ fun ProductScreen(
                             text = "Decide smarter",
                             fontSize = MaterialTheme.typography.titleLarge.fontSize
                         )
+
                         ListItem(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -446,39 +447,6 @@ fun ProductScreen(
                             content = {
                                 Text(
                                     text = "See the reviews"
-                                )
-                            }
-                        )
-                        Text(
-                            modifier = modifier,
-                            text = "Help others decide",
-                            fontSize = MaterialTheme.typography.titleLarge.fontSize
-                        )
-                        ListItem(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(
-                                    enabled = true,
-                                    onClick = { /* TODO */}
-                                ),
-                            leadingContent = {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(shape = CircleShape)
-                                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Image(
-                                        painter = painterResource(R.drawable.ic_launcher_write_review_foreground),
-                                        contentDescription = "Leave your own review",
-                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
-                                    )
-                                }
-                            },
-                            content = {
-                                Text(
-                                    text = "Leave your own review"
                                 )
                             }
                         )
