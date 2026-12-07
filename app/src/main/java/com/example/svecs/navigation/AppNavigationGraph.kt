@@ -31,7 +31,6 @@ import com.example.svecs.order.screen.customer.OrderDetailScreen
 import com.example.svecs.order.screen.customer.OrdersScreen
 import com.example.svecs.payment.ReceiptDetails
 import com.example.svecs.payment.ReceiptDetails_Test
-import com.example.svecs.productReview.ProductReviewScreen
 import com.example.svecs.shoppingcart.screen.customer.CheckOutScreen
 import com.example.svecs.shoppingcart.screen.customer.ShoppingCartScreen
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
@@ -225,10 +224,6 @@ fun AppNavigationGraph(
 
         composable(route = "Dashboard") {
             // DashboardScreen()
-        }
-
-        composable(route = "Reviews") {
-            ProductReviewScreen(navController = navController)
         }
     }
 }
