@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -24,7 +26,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -104,6 +108,7 @@ fun OrderDetailScreen(
         if(preview) JohnDoe.orders[0] else null
     }
     var orderDetails : List<OrderDetailItem>? = remember { if(preview) JohnDoe.orderDetail1 else null }
+    var showSelectProductDialog by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     // For the list of shoppingCarts
     var isLoading by remember {mutableStateOf(false)}
@@ -335,6 +340,82 @@ fun OrderDetailScreen(
                                 )
                             }
                         )
+                        ListItem(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(
+                                    enabled = true,
+                                    onClick = {
+                                        showSelectProductDialog = true
+                                    }
+                                ),
+                            leadingContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(shape = CircleShape)
+                                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(R.drawable.ic_launcher_write_review_foreground),
+                                        contentDescription = "Leave a review",
+                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
+                                    )
+                                }
+                            },
+                            content = {
+                                Text(
+                                    text = "Leave a review"
+                                )
+                            }
+                        )
+                        if (showSelectProductDialog) {
+                            AlertDialog(
+                                onDismissRequest = { showSelectProductDialog = false },
+                                title = {
+                                    Text(
+                                        text = "Select a Product to Review",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                },
+                                text = {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        if (orderDetails.isNullOrEmpty()) {
+                                            Text("No products available in this order.")
+                                        } else {
+                                            orderDetails?.forEach { orderDetail ->
+                                                ListItem(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .clickable {
+                                                            showSelectProductDialog = false
+                                                            val custId = order?.customerId ?: 1
+                                                            navController.navigate("ProductScreen/${orderDetail.productId}/$custId")
+                                                        },
+                                                    headlineContent = {
+                                                        Text(orderDetail.product.productName)
+                                                    },
+                                                    supportingContent = {
+                                                        Text("Quantity: ${orderDetail.quantity}")
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                },
+                                confirmButton = {},
+                                dismissButton = {
+                                    TextButton(onClick = { showSelectProductDialog = false }) {
+                                        Text("Cancel")
+                                    }
+                                }
+                            )
+                        }
                     }
             }
         }

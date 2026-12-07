@@ -11,6 +11,9 @@ data class ProductReview(
     val reviewDate: String,
     val comment: String,
 
+    val customerId: Int? = null,
+    val productId: Int? = null,
+
     @SerialName("Customer")
     val customer: Customer? = null,
 
