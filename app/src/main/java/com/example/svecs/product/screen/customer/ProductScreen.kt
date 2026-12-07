@@ -470,14 +470,14 @@ fun ProductScreen(
                                 ) {
                                     Image(
                                         painter = painterResource(R.drawable.ic_launcher_write_review_foreground),
-                                        contentDescription = "Leave your own review",
+                                        contentDescription = "Leave a review",
                                         colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
                                     )
                                 }
                             },
                             content = {
                                 Text(
-                                    text = "Leave your own review"
+                                    text = "Leave a review"
                                 )
                             }
                         )
