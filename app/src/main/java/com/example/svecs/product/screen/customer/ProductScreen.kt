@@ -425,8 +425,7 @@ fun ProductScreen(
                                 .clickable(
                                     enabled = true,
                                     onClick = {
-                                        //navController.navigate("SearchResultScreen?searchCriteria=null&categoryId=${category.categoryId}/false")
-                                        // TODO: Navigate to the review screen from here.
+                                        navController.navigate("Reviews")
                                     }
                                 ),
                             leadingContent = {
