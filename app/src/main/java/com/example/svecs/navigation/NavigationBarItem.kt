@@ -10,5 +10,4 @@ enum class NavigationBarItem(val icon: Int, val label: String, val route: String
     PROFILE(icon = R.drawable.outline_account_circle_24, label = "Profile", route = "Profile"),
     HISTORY(icon = android.R.drawable.ic_menu_help, label = "History", route = "History"),
     DASHBOARD(icon = android.R.drawable.ic_menu_help, label = "Dashboard", route = "Dashboard"),
-    RECEIPT_DETAILS(icon = android.R.drawable.ic_menu_help, label = "Receipt Details", route = "ReceiptDetails"),
 }
