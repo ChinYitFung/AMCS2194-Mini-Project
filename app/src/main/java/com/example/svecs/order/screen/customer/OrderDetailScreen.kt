@@ -335,6 +335,36 @@ fun OrderDetailScreen(
                                 )
                             }
                         )
+                        ListItem(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(
+                                    enabled = true,
+                                    onClick = {
+                                        // TODO: Go to review popup
+                                    }
+                                ),
+                            leadingContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(shape = CircleShape)
+                                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(R.drawable.ic_launcher_write_review_foreground),
+                                        contentDescription = "Leave a review",
+                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
+                                    )
+                                }
+                            },
+                            content = {
+                                Text(
+                                    text = "Leave a review"
+                                )
+                            }
+                        )
                     }
             }
         }
