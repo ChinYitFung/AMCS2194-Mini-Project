@@ -65,6 +65,9 @@ import com.example.svecs.product.exception.DuplicateDataException
 import com.example.svecs.product.logic.fetchProduct
 import com.example.svecs.product.logic.isProductOutOfStock
 import com.example.svecs.product.model.Product
+import com.example.svecs.productReview.ProductReview
+import com.example.svecs.productReview.ProductReviewPopup
+import com.example.svecs.productReview.submitProductReview
 import com.example.svecs.productimage.logic.fetchProductImage
 import com.example.svecs.productimage.model.ProductImage
 import com.example.svecs.productimage.style.outOfStockColorFilter
@@ -116,6 +119,8 @@ fun ProductScreen(
 
     // For the modal bottom sheet state
     var showBottomSheet by remember {mutableStateOf(false)}
+    // For review popup state
+    var showDialog by remember { mutableStateOf(false) }
     // Declares and initialises necessary variables
     // Buying this product now?
     // Directly go the payment page
@@ -458,7 +463,9 @@ fun ProductScreen(
                                 .fillMaxWidth()
                                 .clickable(
                                     enabled = true,
-                                    onClick = { /* TODO */}
+                                    onClick = {
+                                        showDialog = true
+                                    }
                                 ),
                             leadingContent = {
                                 Box(
@@ -490,7 +497,7 @@ fun ProductScreen(
                             buy = buy,
                             show = showBottomSheet,
                             productId = productId,
-                            customerId = 1,
+                            customerId = customerId,
                             onDismissSuccess = {
                                 showBottomSheet = false
                                 onRetry()
@@ -499,6 +506,36 @@ fun ProductScreen(
                                 showBottomSheet = false
                             }
                         )
+                        if (showDialog) {
+                            ProductReviewPopup(
+                                onDismissRequest = {
+                                    showDialog = false
+                                },
+                                onSubmit = { rating, comment ->
+                                    scope.launch {
+                                        val currentDate = java.time.LocalDate.now().toString()
+                                        val review = ProductReview(
+                                            starRating = rating,
+                                            reviewDate = currentDate,
+                                            comment = comment,
+                                            customerId = customerId,
+                                            productId = productId
+                                        )
+                                        val success = submitProductReview(
+                                            supabaseUrl = supabaseUrl,
+                                            supabaseKey = supabaseKey,
+                                            review = review
+                                        )
+                                        if (success) {
+                                            Toast.makeText(context, "Review submitted successfully!", Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            Toast.makeText(context, "Failed to submit review.", Toast.LENGTH_SHORT).show()
+                                        }
+                                        showDialog = false
+                                    }
+                                }
+                            )
+                        }
                     }
             }
         }
