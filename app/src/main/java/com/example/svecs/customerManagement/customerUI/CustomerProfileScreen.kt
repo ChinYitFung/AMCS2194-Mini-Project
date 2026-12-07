@@ -1,4 +1,4 @@
-package com.example.svecs.customerManagement.customerManagement.customerUI
+package com.example.svecs.customerManagement.customerUI
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -53,9 +53,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.svecs.UserRole
 import com.example.svecs.adminManagement.model.Administrator
-import com.example.svecs.customerManagement.customerManagement.model.User
+import com.example.svecs.customerManagement.model.User
 import com.example.svecs.ui.theme.ErrorRed
 import com.example.svecs.ui.theme.PrimaryBlue
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
@@ -122,7 +121,6 @@ fun CustomerProfileScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             if (currentUser == null) {
-                // Display state when no user profile record loaded / signed out
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -148,7 +146,6 @@ fun CustomerProfileScreen(
                     }
                 }
             } else {
-                // Profile Details Card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -199,7 +196,6 @@ fun CustomerProfileScreen(
                         HorizontalDivider()
 
                         if (!isEditing) {
-                            // --- VIEW PROFILE MODE ---
                             when (currentUser) {
                                 is User.Customer -> {
                                     ProfileItem(label = "Name", value = currentUser.customerName, icon = Icons.Default.Person)
@@ -218,7 +214,6 @@ fun CustomerProfileScreen(
 
                             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 
-                            // --- SIGN OUT BUTTON ---
                             OutlinedButton(
                                 onClick = {
                                     viewModel.signOut()
@@ -235,7 +230,6 @@ fun CustomerProfileScreen(
                             }
 
                         } else {
-                            // --- UPDATE PROFILE MODE ---
                             Text(
                                 text = "Update Profile Form",
                                 fontWeight = FontWeight.Bold,
@@ -360,7 +354,6 @@ fun CustomerProfileScreen(
                     }
                 }
 
-                // Customer-only Delete Account section
                 if (currentUser is User.Customer) {
                     Spacer(modifier = Modifier.height(24.dp))
 
@@ -428,7 +421,6 @@ fun CustomerProfileScreen(
         }
     }
 
-    // --- DELETE CONFIRMATION DIALOG ---
     if (viewModel.showDeleteConfirmationDialog) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissDeleteConfirmation() },

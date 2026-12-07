@@ -1,9 +1,9 @@
-package com.example.svecs.customerManagement.customerManagement.repository
+package com.example.svecs.customerManagement.repository
 
 import com.example.svecs.adminManagement.model.Administrator
-import com.example.svecs.customerManagement.customerManagement.model.Order
-import com.example.svecs.customerManagement.customerManagement.model.OrderStatus
-import com.example.svecs.customerManagement.customerManagement.model.User
+import com.example.svecs.customerManagement.model.Order
+import com.example.svecs.customerManagement.model.OrderStatus
+import com.example.svecs.customerManagement.model.User
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
@@ -83,10 +83,10 @@ class CustomerRepository {
      * Unified user lookup: Tries searching Customer table first, then Admin table
      */
     suspend fun fetchUserByInput(input: String): User? = withContext(Dispatchers.IO) {
-        val customer = fetchCustomerByEmail(input)
+        val customer: User? = fetchCustomerByEmail(input)
         if (customer != null) return@withContext customer
 
-        val admin = fetchAdminByEmailOrName(input)
+        val admin: User? = fetchAdminByEmailOrName(input)
         if (admin != null) return@withContext admin
 
         null

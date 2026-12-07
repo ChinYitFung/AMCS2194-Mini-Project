@@ -1,7 +1,7 @@
 package com.example.svecs.adminManagement.model
 
 import com.example.svecs.UserRole
-import com.example.svecs.customerManagement.customerManagement.model.User
+import com.example.svecs.customerManagement.model.User
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient

@@ -26,9 +26,9 @@ import com.example.svecs.catalogue.screen.customer.HomeScreen
 import com.example.svecs.catalogue.screen.customer.ProductScreen
 import com.example.svecs.catalogue.screen.customer.SearchResultScreen
 import com.example.svecs.catalogue.screen.customer.SearchScreen
-import com.example.svecs.customerManagement.customerManagement.customerUI.CustomerProfileScreen
-import com.example.svecs.customerManagement.customerManagement.customerUI.CustomerViewModel
-import com.example.svecs.customerManagement.customerManagement.customerUI.RegisterAccountScreen
+import com.example.svecs.customerManagement.customerUI.CustomerProfileScreen
+import com.example.svecs.customerManagement.customerUI.CustomerViewModel
+import com.example.svecs.customerManagement.customerUI.RegisterAccountScreen
 import com.example.svecs.payment.PaymentHistory
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 

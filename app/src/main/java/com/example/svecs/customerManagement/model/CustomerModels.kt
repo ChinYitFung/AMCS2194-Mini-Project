@@ -1,4 +1,4 @@
-package com.example.svecs.customerManagement.customerManagement.model
+package com.example.svecs.customerManagement.model
 
 import com.example.svecs.UserRole
 import kotlinx.serialization.SerialName
@@ -21,6 +21,7 @@ abstract class User {
     @Serializable
     data class Customer(
         @SerialName("customerId") val customerId: Int = 0,
+        @SerialName("created_at") val createdAt: String? = null,
         @SerialName("customerName") val customerName: String = "",
         @SerialName("customerAddress") val customerAddress: String = "",
         @SerialName("telephoneNumber") val telephoneNumber: String = "",

@@ -1,4 +1,4 @@
-package com.example.svecs.customerManagement.customerManagement.customerUI
+package com.example.svecs.customerManagement.customerUI
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +50,7 @@ import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 import com.example.svecs.ui.theme.SuccessGreen
 
 /**
- * Register Account
+ * Screen for Customer Account Registration.
  */
 @Composable
 fun RegisterAccountScreen(
@@ -93,7 +93,6 @@ fun RegisterAccountScreen(
                 modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
             )
 
-            // Registration Form Card (My-Shop Style)
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -213,6 +212,7 @@ fun RegisterAccountScreen(
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
                     )
 
+                    // Success Message Banner
                     viewModel.successMessage?.let { msg ->
                         Box(
                             modifier = Modifier

@@ -1,4 +1,4 @@
-package com.example.svecs.customerManagement.customerManagement.customerUI
+package com.example.svecs.customerManagement.customerUI
 
 import android.util.Patterns
 import androidx.compose.runtime.getValue
@@ -8,9 +8,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.svecs.UserRole
 import com.example.svecs.adminManagement.model.Administrator
-import com.example.svecs.customerManagement.customerManagement.model.OrderStatus
-import com.example.svecs.customerManagement.customerManagement.model.User
-import com.example.svecs.customerManagement.customerManagement.repository.CustomerRepository
+import com.example.svecs.customerManagement.model.OrderStatus
+import com.example.svecs.customerManagement.model.User
+import com.example.svecs.customerManagement.repository.CustomerRepository
 import com.example.svecs.util.PasswordUtils
 import kotlinx.coroutines.launch
 
@@ -96,10 +96,10 @@ class CustomerViewModel(
                     successMessage = "Signed in successfully"
                     onSuccess()
                 } else {
-                    errorMessage = "Invalid email/username or password"
+                    errorMessage = "Invalid email or password"
                 }
             } else {
-                errorMessage = "Invalid email/username or password"
+                errorMessage = "Invalid email or password"
             }
         }
     }

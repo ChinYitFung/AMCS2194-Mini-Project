@@ -15,8 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.svecs.auth.SignInScreen
-import com.example.svecs.customerManagement.customerManagement.customerUI.CustomerViewModel
-import com.example.svecs.customerManagement.customerManagement.customerUI.RegisterAccountScreen
+import com.example.svecs.customerManagement.customerUI.CustomerViewModel
+import com.example.svecs.customerManagement.customerUI.RegisterAccountScreen
 import com.example.svecs.navigation.AppNavigationGraph
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 
