@@ -64,6 +64,8 @@ import com.example.svecs.order.logic.calculateSubtotal
 import com.example.svecs.order.logic.displayPrice
 import com.example.svecs.order.logic.displayTelephoneNum
 import com.example.svecs.order.logic.isOrderValid
+import com.example.svecs.payment.PaymentMethodPopup
+import com.example.svecs.payment.logic.processPaymentAndCreateOrder
 import com.example.svecs.screen.common.EmptyListScreen
 import com.example.svecs.screen.common.LoadingScreen
 import com.example.svecs.shoppingcart.logic.DeliveryDetail
@@ -128,6 +130,7 @@ fun CheckOutScreen(
     var exception_shoppingCarts : Exception? = remember {null}   // To display an error message
     //val selectedShoppingCartItems = remember {mutableListOf<ShoppingCartItem>()}
     var showConfirmOrderDialog by remember {mutableStateOf(false)}
+    var showPaymentMethodPopup by remember {mutableStateOf(false)}
     // For validation
     var valid by remember {mutableStateOf(preview)} // to bypass
     var exceptionOrderValidation : Exception? = remember {null}
@@ -526,23 +529,46 @@ fun CheckOutScreen(
                 },
                 onConfirmationRequest = {
                     showConfirmOrderDialog = false
-                    // NotImplementedError
-                    // The following TODOs are subject to change
-                    /*TODO: - Place the payment function at the below.
-                    *       - Make sure the payment function can receive the following arguments:
-                    *         - orderId
-                    *         - subtotal
-                    *         - salesServiceTax
-                    *         - grandTotal
-                    *         - onDismissRequest (Boolean) -> Unit
-                    *         - onConfirmationRequest (Boolean) -> Unit
-                    * */
-                    //TODO("Place the payment logic at the above line.")
+                    showPaymentMethodPopup = true
                 },
                 customerName = it.customerName,
                 customerAddress = it.customerAddress,
                 telephoneNum = it.telephoneNumber,
                 emailAddress = it.emailAddress
+            )
+        }
+        if (showPaymentMethodPopup) {
+            PaymentMethodPopup(
+                onDismissRequest = {
+                    showPaymentMethodPopup = false
+                },
+                onConfirmation = {
+                    showPaymentMethodPopup = false
+                    scope.launch {
+                        val cartList = shoppingCarts ?: emptyList()
+                        val detail = deliveryDetail
+                        if (detail != null && cartList.isNotEmpty()) {
+                            val success = processPaymentAndCreateOrder(
+                                supabaseUrl = supabaseUrl,
+                                supabaseKey = supabaseKey,
+                                customerId = customerId,
+                                deliveryDetail = detail,
+                                shoppingCarts = cartList,
+                                subtotal = subtotal,
+                                sst = sst,
+                                grandTotal = grandTotal
+                            )
+                            if (success) {
+                                Toast.makeText(context, "Payment successful! Order placed.", Toast.LENGTH_LONG).show()
+                                navController.navigate("History") {
+                                    popUpTo("CheckOutScreen/$customerId") { inclusive = true }
+                                }
+                            } else {
+                                Toast.makeText(context, "Payment failed. Please try again.", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                }
             )
         }
     }
