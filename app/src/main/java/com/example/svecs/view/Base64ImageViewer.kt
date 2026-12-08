@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import com.example.svecs.R
 import kotlin.io.encoding.Base64
@@ -22,7 +23,8 @@ import kotlin.io.encoding.Base64
 fun Base64ImageViewer(
     modifier : Modifier = Modifier,
     imageBytes : String?,
-    colorFilter : ColorFilter? = null
+    colorFilter : ColorFilter? = null,
+    contentScale: ContentScale = ContentScale.Fit
 ) {
     // Declares and initialises local variable(s)
     var imageBytesArray : ByteArray?
@@ -79,7 +81,8 @@ fun Base64ImageViewer(
                 modifier = modifier,
                 bitmap = imageBitmap,
                 contentDescription = "Promotions",
-                colorFilter = colorFilter
+                colorFilter = colorFilter,
+                contentScale = contentScale
             )
         else ->
             // Displays a fallback image if the image cannot be decoded
@@ -88,7 +91,8 @@ fun Base64ImageViewer(
                 modifier = modifier,
                 painter = if(failed) painterResource(R.drawable.corrupted_photo) else painterResource(R.drawable.no_photo),
                 contentDescription = "Promotions",
-                colorFilter = colorFilter
+                colorFilter = colorFilter,
+                contentScale = contentScale
             )
     }
 

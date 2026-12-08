@@ -16,6 +16,37 @@ import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 import java.util.Locale
 
+suspend fun fetchOrders(
+    supabaseUrl : String,
+    supabaseKey : String
+) : List<Order>? {
+    // Initialises the 'Supabase' client with the 'supabaseUrl' and 'supabaseKey' from 'tokens.xml'
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    // Declares and initialises variable(s)
+    var orders : List<Order>? = null
+
+    // Retrieves a list of orders from the cloud database as a background thread
+    withContext(Dispatchers.IO) {
+        // Add try...catch block to avoid crashes
+        try {
+            orders = supabase.from("Order")
+                .select(columns = Columns.ALL)
+                .decodeList<Order>()
+        } catch (e: Exception) {
+            throw e
+        }
+    }
+
+    // Returns the list of orders to the calling function
+    return orders
+}
+
 suspend fun fetchOrdersByCustomerId(
     supabaseUrl : String,
     supabaseKey : String,
@@ -97,6 +128,41 @@ suspend fun fetchOrderByOrderId(
 
     // Returns the order to the calling function
     return order
+}
+
+suspend fun editOrderStatusById(
+    supabaseUrl : String,
+    supabaseKey : String,
+    orderId: Int,
+    orderStatus : String
+) : Boolean {
+    // Initialises the 'Supabase' client with the 'supabaseUrl' and 'supabaseKey' from 'tokens.xml'
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    try {
+        // Add a product to the shopping cart
+        withContext(Dispatchers.IO) {
+            supabase.from("Order").update(
+                {
+                    set("orderStatus", orderStatus)
+                }
+            ) {
+                filter {
+                    eq("orderId", orderId)
+                }
+            }
+        }
+    } catch(e : Exception) {
+        throw e
+    }
+
+    // To indicate that the status of the order has been edited successfully
+    return true
 }
 
 fun calculateTotalPrice(price : Double, quantity : Int,
