@@ -64,14 +64,7 @@ fun PaymentHistory(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Receipt History") },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = { /*TODO*/}
-                        ) {
-                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                        }
-                    }
+                    title = { Text("Receipt History") }
                 )
             },
             bottomBar = {

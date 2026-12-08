@@ -213,7 +213,6 @@ fun AppNavigationGraph(
         }
 
         composable(route = "History") {
-//            PaymentHistory(navController)
             PaymentHistory(
                 onNavigateToReceiptDetails = {navController.navigate("ReceiptDetails")},
                 navController = navController
