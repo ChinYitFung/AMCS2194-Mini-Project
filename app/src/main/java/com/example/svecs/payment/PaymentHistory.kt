@@ -29,7 +29,7 @@ import com.example.svecs.navigation.NavigationBarItem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PaymentHistory(navController : NavHostController) {
+fun PaymentHistory_old(navController : NavHostController) {
     val paymentHistory = listOf(
         "Apple",
         "Orange",
@@ -103,6 +103,6 @@ fun PaymentHistory(navController : NavHostController) {
 
 @Preview
 @Composable
-fun PaymentHistoryPreview() {
-    PaymentHistory(navController = rememberNavController())
+fun PaymentHistoryOldPreview() {
+    PaymentHistory_old(navController = rememberNavController())
 }

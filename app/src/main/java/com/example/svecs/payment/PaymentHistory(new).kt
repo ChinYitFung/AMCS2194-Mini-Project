@@ -38,7 +38,7 @@ import com.example.svecs.payment.model.Receipt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReceiptDetails_Test(
+fun PaymentHistory(
     onNavigateToReceiptDetails: () -> Unit,
     navController : NavHostController
 ) {
@@ -110,5 +110,5 @@ fun ReceiptDetails_Test(
 @Preview
 @Composable
 fun RHS_Preview() {
-    ReceiptDetails_Test(onNavigateToReceiptDetails = {}, rememberNavController())
+    PaymentHistory(onNavigateToReceiptDetails = {}, rememberNavController())
 }

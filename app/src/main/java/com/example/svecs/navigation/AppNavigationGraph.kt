@@ -30,7 +30,7 @@ import com.example.svecs.customerManagement.customerManagement.customerUI.SignIn
 import com.example.svecs.order.screen.customer.OrderDetailScreen
 import com.example.svecs.order.screen.customer.OrdersScreen
 import com.example.svecs.payment.ReceiptDetails
-import com.example.svecs.payment.ReceiptDetails_Test
+import com.example.svecs.payment.PaymentHistory
 import com.example.svecs.productReview.ProductReviewScreen
 import com.example.svecs.shoppingcart.screen.customer.CheckOutScreen
 import com.example.svecs.shoppingcart.screen.customer.ShoppingCartScreen
@@ -214,7 +214,7 @@ fun AppNavigationGraph(
 
         composable(route = "History") {
 //            PaymentHistory(navController)
-            ReceiptDetails_Test(
+            PaymentHistory(
                 onNavigateToReceiptDetails = {navController.navigate("ReceiptDetails")},
                 navController = navController
             )
