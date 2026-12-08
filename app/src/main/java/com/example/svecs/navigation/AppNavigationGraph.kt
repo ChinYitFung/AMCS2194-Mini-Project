@@ -27,8 +27,8 @@ import com.example.svecs.customerManagement.customerUI.CustomerViewModel
 import com.example.svecs.customerManagement.customerUI.RegisterAccountScreen
 import com.example.svecs.order.screen.customer.OrderDetailScreen
 import com.example.svecs.order.screen.customer.OrdersScreen
+import com.example.svecs.payment.PaymentHistory
 import com.example.svecs.payment.ReceiptDetails
-import com.example.svecs.payment.ReceiptDetails_Test
 import com.example.svecs.product.screen.customer.ProductScreen
 import com.example.svecs.productReview.ProductReviewScreen
 import com.example.svecs.screen.master.customer.HomeScreen
@@ -189,7 +189,7 @@ fun AppNavigationGraph(
             }
 
             composable(route = "History") {
-                ReceiptDetails_Test(
+                PaymentHistory(
                     onNavigateToReceiptDetails = { navController.navigate("ReceiptDetails") },
                     navController = navController
                 )

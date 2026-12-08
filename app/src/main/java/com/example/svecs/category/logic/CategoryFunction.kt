@@ -87,3 +87,47 @@ suspend fun fetchCategory(
     // Returns the list of categories to the calling function
     return category
 }
+
+suspend fun fetchCategoriesWithImage(
+    supabaseUrl: String,
+    supabaseKey: String
+) : List<CategoryImage>? {
+    // Initialises the 'Supabase' client with the 'supabaseUrl' and 'supabaseKey' from 'tokens.xml'
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    // Declares and initialises variable(s)
+    var categories : List<CategoryImage>? = null
+
+    // Retrieves a list of promotions from the cloud database as a background thread
+    withContext(Dispatchers.IO) {
+        // Add try...catch block to avoid crashes
+        try {
+            categories = supabase.from("Category")
+                .select(columns = Columns.raw(
+                    """
+                            categoryId,
+                            categoryName,
+                            Product(
+                                productId,
+                                categoryId,
+                                ProductImage(
+                                    productId,
+                                    imageBytes
+                                )
+                             )
+                        """.trimIndent()
+                ))
+                .decodeList<CategoryImage>()
+        } catch (e: Exception) {
+            throw e
+        }
+    }
+
+    // Returns the list of categories to the calling function
+    return categories
+}

@@ -16,9 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.svecs.category.data.ChiliSauce
 import com.example.svecs.data.ChiliSauceA
 import com.example.svecs.order.logic.calculateDiscountedPrice
@@ -107,92 +109,114 @@ fun ProductBriefDetailsView(
 
         // Title of a product
         Text(
+            style = TextStyle(
+                lineHeight = 32.sp
+            ),
             fontSize = MaterialTheme.typography.headlineLarge.fontSize,
             text = productName
         )
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        /* Checks whether there is a promotion for the product and
+        ProductPriceView(
+            price = price,
+            currentDate = currentDate,
+            promotion = promotion
+        )
+    }
+}
+
+@Composable
+fun ProductPriceView(
+    price : Double,
+    currentDate: LocalDate,
+    promotion: Promotion?
+) {
+    val modifier_circularChips = Modifier
+        //.padding(6.dp)
+        .clip(CircleShape)
+    val modifier_circularChips_text = Modifier
+        .padding(6.dp)
+
+    /* Checks whether there is a promotion for the product and
                 whether the promotion has started and ended*/
-        // Note: Remember to convert Java's 'LocalDate' to Kotlin's 'LocalDate'.
-        if (promotion != null && isPromotionAvailable(
-                currentDate,
-                promotion.startDate.toJavaLocalDate(),
-                promotion.endDate.toJavaLocalDate())
+    // Note: Remember to convert Java's 'LocalDate' to Kotlin's 'LocalDate'.
+    if (promotion != null && isPromotionAvailable(
+            currentDate,
+            promotion.startDate.toJavaLocalDate(),
+            promotion.endDate.toJavaLocalDate())
+    ) {
+        // To cause errors
+        /*if((currentDate.isEqual(promotion.startDate) || currentDate.isAfter(promotion.startDate)) &&
+        (currentDate.isBefore(promotion.endDate) || currentDate.isEqual(promotion.endDate))) {*/
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // To cause errors
-            /*if((currentDate.isEqual(promotion.startDate) || currentDate.isAfter(promotion.startDate)) &&
-            (currentDate.isBefore(promotion.endDate) || currentDate.isEqual(promotion.endDate))) {*/
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+            Box(
+                //modifier = modifier_circularChips
             ) {
-                Box(
-                    //modifier = modifier_circularChips
-                ) {
-                    // The original price of a promotion
-                    Text(
-                        //modifier = modifier_circularChips_text,
-                        fontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                        textDecoration = TextDecoration.LineThrough,
-                        /* Note: Use the following 'BigDecimal' to round up a double-precision value to N
-                         *       decimal places.*/
-                        text = "RM" + BigDecimal(price)
-                            .setScale(2, RoundingMode.CEILING)
-                            .toString()
-                    )
-                }
+                // The original price of a promotion
+                Text(
+                    //modifier = modifier_circularChips_text,
+                    fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                    textDecoration = TextDecoration.LineThrough,
+                    /* Note: Use the following 'BigDecimal' to round up a double-precision value to N
+                     *       decimal places.*/
+                    text = "RM" + BigDecimal(price)
+                        .setScale(2, RoundingMode.CEILING)
+                        .toString()
+                )
+            }
 
-                // Leaves a space between the chips
-                Spacer(modifier = Modifier.width(4.dp))
+            // Leaves a space between the chips
+            Spacer(modifier = Modifier.width(4.dp))
 
-                // Displays the percentage of a promotion
-                Box(
-                    modifier = modifier_circularChips
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                ) {
-                    Text(
-                        modifier = modifier_circularChips_text,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        text = "-" + (promotion.discountPercentage * 100).toString() + "%"
-                    )
-                }
+            // Displays the percentage of a promotion
+            Box(
+                modifier = modifier_circularChips
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+            ) {
+                Text(
+                    modifier = modifier_circularChips_text,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    text = "-" + (promotion.discountPercentage * 100).toString() + "%"
+                )
+            }
 
-                // Leaves a space between the chips
-                Spacer(modifier = Modifier.width(4.dp))
+            // Leaves a space between the chips
+            Spacer(modifier = Modifier.width(4.dp))
 
-                Box(
-                    //modifier = modifier_circularChips
-                ) {
-                    // Description of a promotion
-                    Text(
-                        //modifier = modifier_circularChips_text,
-                        fontSize = MaterialTheme.typography.headlineSmall.fontSize,
-                        text = displayPrice(calculateDiscountedPrice(price, promotion.discountPercentage))/*"RM" + BigDecimal(price * (1 - promotion.discountPercentage))
+            Box(
+                //modifier = modifier_circularChips
+            ) {
+                // Description of a promotion
+                Text(
+                    //modifier = modifier_circularChips_text,
+                    fontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                    text = displayPrice(calculateDiscountedPrice(price, promotion.discountPercentage))/*"RM" + BigDecimal(price * (1 - promotion.discountPercentage))
                             .setScale(2, RoundingMode.CEILING)
                             .toString()*/
-                    )
-                }
+                )
             }
-        } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
+        }
+    } else {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            Box(
+                //modifier = modifier_circularChips,
             ) {
-                Box(
-                    //modifier = modifier_circularChips,
-                ) {
-                    // The original price of a product
-                    Text(
-                        //modifier = modifier_circularChips_text,
-                        fontSize = MaterialTheme.typography.headlineSmall.fontSize,
-                        text = "RM" + BigDecimal(price)
-                            .setScale(2, RoundingMode.CEILING)
-                            .toString()
-                    )
-                }
+                // The original price of a product
+                Text(
+                    //modifier = modifier_circularChips_text,
+                    fontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                    text = "RM" + BigDecimal(price)
+                        .setScale(2, RoundingMode.CEILING)
+                        .toString()
+                )
             }
         }
     }

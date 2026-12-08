@@ -38,7 +38,7 @@ import com.example.svecs.payment.model.Receipt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReceiptDetails_Test(
+fun PaymentHistory(
     onNavigateToReceiptDetails: () -> Unit,
     navController : NavHostController
 ) {
@@ -64,14 +64,7 @@ fun ReceiptDetails_Test(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Receipt History") },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = { /*TODO*/}
-                        ) {
-                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                        }
-                    }
+                    title = { Text("Receipt History") }
                 )
             },
             bottomBar = {
@@ -110,5 +103,5 @@ fun ReceiptDetails_Test(
 @Preview
 @Composable
 fun RHS_Preview() {
-    ReceiptDetails_Test(onNavigateToReceiptDetails = {}, rememberNavController())
+    PaymentHistory(onNavigateToReceiptDetails = {}, rememberNavController())
 }
