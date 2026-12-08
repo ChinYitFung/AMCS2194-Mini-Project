@@ -27,14 +27,16 @@ fun AppBottomBar(
     val items = if (userRole == UserRole.ADMIN) {
         listOf(
             NavigationBarItem.HOME,
-            NavigationBarItem.SEARCH,
+            NavigationBarItem.CART,
+//            NavigationBarItem.SEARCH,
             NavigationBarItem.PROFILE,
             NavigationBarItem.Dashboard
         )
     } else {
         listOf(
             NavigationBarItem.HOME,
-            NavigationBarItem.SEARCH,
+            NavigationBarItem.CART,
+//            NavigationBarItem.SEARCH,
             NavigationBarItem.ORDERS,
             NavigationBarItem.PROFILE,
             NavigationBarItem.HISTORY
