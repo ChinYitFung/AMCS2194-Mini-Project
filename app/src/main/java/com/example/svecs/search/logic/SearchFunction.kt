@@ -14,7 +14,8 @@ suspend fun searchProducts(
     supabaseKey: String,
     searchCriteriaState: String? = null,
     categoryIdState: Int? = null,
-    findPromotionState: Boolean = false
+    findPromotionState: Boolean = false,
+    numRows : Long? = null
 ) : List<SearchResult>? {
     // Initialises the 'Supabase' client with the 'supabaseUrl' and 'supabaseKey' from 'tokens.xml'
     val supabase = createSupabaseClient(
@@ -70,7 +71,11 @@ suspend fun searchProducts(
                         )
                     """.trimIndent()
                         )
-                    ).decodeList<PromotionResult>()
+                    ) {
+                        if(numRows != null)
+                            limit(count = numRows)
+                    }
+                    .decodeList<PromotionResult>()
                 // Parses each promotion into products
                 promotions.forEach { promotion ->
                     conversionList.add(
