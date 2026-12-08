@@ -4,17 +4,13 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
@@ -22,6 +18,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,10 +27,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
@@ -43,29 +39,28 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.svecs.R
-import com.example.svecs.category.logic.fetchCategories
-import com.example.svecs.category.model.Category
-import com.example.svecs.data.SampleList
+import com.example.svecs.category.logic.CategoryImage
+import com.example.svecs.category.logic.fetchCategoriesWithImage
 import com.example.svecs.error.enumerator.ErrorType
 import com.example.svecs.error.screen.ErrorScreen
 import com.example.svecs.navigation.AppBottomBar
 import com.example.svecs.navigation.NavigationBarItem
 import com.example.svecs.network.enumerator.NetworkState
 import com.example.svecs.network.screen.NetworkOfflineScreen
+import com.example.svecs.product.model.Product
 import com.example.svecs.screen.common.EmptyListScreen
 import com.example.svecs.screen.common.LoadingScreen
+import com.example.svecs.search.card.customer.SearchResultCard
+import com.example.svecs.search.logic.SearchResult
+import com.example.svecs.search.logic.searchProducts
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
+import com.example.svecs.view.Base64ImageViewer
+import com.example.svecs.view.PromotionListItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 
-/* Why does this home screen look simplified?
- * 1. In Jetpack Compose, a graphical user interface (GUI) should not have. Otherwise, it will throw
- *    'IllegalScrollState' (an exception that looks something like this) exception.
- * 2. Reduce cognitive overload. Too many details, such as promotions and new arrivals which contain
- *    title and description, can cause a human to take mental effort for processing them at the same
- *    time.
- */
 @Composable
 fun HomeScreen(navController : NavHostController, preview : Boolean = LocalInspectionMode.current) {
     // Declares and initialises necessary variables
@@ -97,12 +92,15 @@ fun HomeScreen(navController : NavHostController, preview : Boolean = LocalInspe
     * */
     var connected by rememberSaveable {mutableStateOf(false)}
 
+    // Records the current date
+    val currentDate = remember {LocalDate.now()}
     // Variables for GUI
     // Sets a common Modifier
     val modifier = Modifier
         .fillMaxSize()
         .padding(8.dp)
-    var categories : List<Category>? = remember {if(preview) SampleList.categories else null}
+    var promotions : List<SearchResult>? = remember {null}
+    var categories : List<CategoryImage>? = remember {null}
     val scrollState = rememberScrollState()
     // For the search bar
     /*val searchBarState = rememberSearchBarState()
@@ -110,6 +108,8 @@ fun HomeScreen(navController : NavHostController, preview : Boolean = LocalInspe
     var expanded by rememberSaveable {mutableStateOf(false)}*/
     // For the list of categories
     var isLoading by remember {mutableStateOf(false)}
+    var errorTypePromotions : ErrorType? = remember {null}    // Just trigger error from here :P
+    var exceptionPromotions : Exception? = remember {null}   // To display an error message
     var errorType_categories : ErrorType? = remember {null}    // Just trigger error from here :P
     var exception_categories : Exception? = remember {null}   // To display an error message
 
@@ -120,9 +120,22 @@ fun HomeScreen(navController : NavHostController, preview : Boolean = LocalInspe
         isLoading = true
         // Retrieves a list of promotions from the cloud database as a background thread
         withContext(Dispatchers.Main) {
+            try {
+                promotions = searchProducts(
+                    supabaseUrl = supabaseUrl,
+                    supabaseKey = supabaseKey,
+                    findPromotionState = true,
+                    numRows = 3
+                )
+                errorTypePromotions = null
+                exceptionPromotions = null
+            } catch (e : Exception) {
+                exceptionPromotions = e   // e.printStackTrace().toString(): kotlin.Unit
+                errorTypePromotions = ErrorType.SUPABASE_ERROR
+            }
             // Add try...catch block to avoid crashes
             try {
-                categories = fetchCategories(
+                categories = fetchCategoriesWithImage(
                     supabaseUrl = supabaseUrl,
                     supabaseKey = supabaseKey
                 )
@@ -137,7 +150,7 @@ fun HomeScreen(navController : NavHostController, preview : Boolean = LocalInspe
                 exception_categories = e   // e.printStackTrace().toString(): kotlin.Unit
                 errorType_categories = ErrorType.SUPABASE_ERROR
                 //isError = true
-                isLoading = false
+                //isLoading = false
             }
         }
         isLoading = false
@@ -165,7 +178,7 @@ fun HomeScreen(navController : NavHostController, preview : Boolean = LocalInspe
             // Network is available for use.
             connected = true
             // Add this 'if' statement to prevent the list from being fetched multiple times
-            if(categories == null) {
+            if(promotions == null && categories == null) {
                 onRetry()
             }
         }
@@ -209,7 +222,7 @@ fun HomeScreen(navController : NavHostController, preview : Boolean = LocalInspe
             .fillMaxSize(),
         topBar = {
             LargeTopAppBar(
-                title = { Text("Hi there! 👋🏻") }
+                title = { Text("Home") /*Text("Hi there! 👋🏻")*/ }
             )
             /*LargeTopAppBar(
                 title = { Text("Search") },
@@ -302,13 +315,80 @@ fun HomeScreen(navController : NavHostController, preview : Boolean = LocalInspe
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
-                    text = "Check out the…",
+                    text = "Promotions",
                     fontSize = MaterialTheme.typography.headlineSmall.fontSize
                 )
 
+                when {
+                    isLoading -> LoadingScreen(
+                        modifier = modifier
+                    )
+
+                    // If the categories aren't fetched and the device is offline
+                    !connected && promotions == null ->
+                        NetworkOfflineScreen(
+                            networkState = NetworkState.OFFLINE,
+                            onRetry = { onRetry() },
+                            modifier = modifier
+                        )
+
+                    exceptionPromotions != null -> ErrorScreen(
+                        exception = exceptionPromotions!!,
+                        errorType = errorTypePromotions!!,
+                        onRetry = { onRetry() }
+                    )
+
+                    promotions.isNullOrEmpty() ->
+                        EmptyListScreen(
+                            modifier = modifier,
+                            title = "No promotions available.",
+                            onRefresh = {
+                                onRetry()
+                            }
+                        )
+                    else ->
+                        // Lists out all the categories
+                        promotions!!.forEach { // Note: Use items() instead of 'forEach'.
+                                promotion ->
+                            SearchResultCard(
+                                product = Product(
+                                    productId = promotion.productId,
+                                    productName = promotion.productName,
+                                    productDescription = promotion.productDescription,
+                                    quantity = promotion.quantity,
+                                    price = promotion.price,
+                                    categoryId = promotion.category.categoryId,
+                                ),
+                                category = promotion.category,
+                                promotion = promotion.promotion,
+                                productImage = promotion.productImage,
+                                currentDate = currentDate,
+                                onClick = {
+                                    navController.navigate("ProductScreen/${promotion.productId}/1")
+                                }
+                            )
+                        }
+                }
+
+                // Displays the 'View more' button if there are more than or equal to three promotions
+                promotions?.let {
+                    if (it.size >= 3) {
+                        TextButton(
+                            onClick = {
+                                navController.navigate("SearchResultScreen?searchCriteria=null&categoryId=null/true")
+                            },
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .fillMaxWidth()
+                        ) {
+                            Text("View more")
+                        }
+                    }
+                }
+
                 // From the home screen
                 // Displays a list of options
-                ListItem(
+                /*ListItem(
                     modifier = Modifier.clickable(enabled = true) {
                                         navController.navigate("SearchResultScreen?searchCriteria=null&categoryId=null/true")
                                     },
@@ -334,7 +414,7 @@ fun HomeScreen(navController : NavHostController, preview : Boolean = LocalInspe
                                         )
                                     },
                     content = {Text("Promotions")},
-                )
+                )*/
                 //Column(
                 /*LazyColumn(
                     modifier = Modifier
@@ -383,7 +463,8 @@ fun HomeScreen(navController : NavHostController, preview : Boolean = LocalInspe
                     exception_categories != null -> ErrorScreen(
                         exception = exception_categories!!,
                         errorType = errorType_categories!!,
-                        onRetry = { onRetry() }
+                        onRetry = { onRetry() },
+                        modifier = modifier
                     )
 
                     // categories.isNullOrEmpty is equivalent to categories == null || categories.isEmpty()
@@ -411,7 +492,7 @@ fun HomeScreen(navController : NavHostController, preview : Boolean = LocalInspe
 }
 
 @Composable
-fun CategoryItem(navController : NavHostController, category : Category) {
+fun CategoryItem(navController : NavHostController, category : CategoryImage) {
     ListItem(
         modifier = Modifier
             .fillMaxWidth()
@@ -422,7 +503,7 @@ fun CategoryItem(navController : NavHostController, category : Category) {
                 }
             ),
         leadingContent = {
-            Box(
+            /*Box(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(shape = CircleShape)
@@ -434,12 +515,28 @@ fun CategoryItem(navController : NavHostController, category : Category) {
                     contentDescription = category.categoryName,
                     colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
                 )
-            }
+            }*/
+            Base64ImageViewer(
+                modifier = Modifier
+                    .size(96.dp)
+                    .clip(shape = MaterialTheme.shapes.medium),
+                imageBytes = if(category.product.size == 0) null else category.product[0]?.productImage?.imageBytes,
+                contentScale = ContentScale.Crop
+            )
         },
         content = {
             // Title of a product
             Text(
                 text = category.categoryName
+            )
+        },
+        supportingContent = {
+            Text("${category.product.size} product${if(category.product.size == 1) "" else "s"}")
+        },
+        trailingContent = {
+            Icon(
+                painterResource(R.drawable.outline_chevron_right_24),
+                contentDescription = "View ${category.categoryName}"
             )
         }
     )
