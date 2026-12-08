@@ -24,7 +24,9 @@ suspend fun getReceipts(
     return withContext(Dispatchers.IO) {
         try {
             supabase.from("Receipt")
-                .select(columns = Columns.ALL)
+                .select(columns = Columns.ALL) {
+                    order(column = "receiptId", order = io.github.jan.supabase.postgrest.query.Order.DESCENDING)
+                }
                 .decodeList<Receipt>()
         } catch (e: Exception) {
             Log.e("SUPABASE_ERROR", "Failed to fetch receipts: ${e.message}", e)
