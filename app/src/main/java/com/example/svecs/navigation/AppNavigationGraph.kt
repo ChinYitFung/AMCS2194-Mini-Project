@@ -52,12 +52,12 @@ fun AppNavigationGraph(
             SearchScreen(navController)
         }*/
         composable("Cart") {
-            ShoppingCartScreen(navController, 1)
+            ShoppingCartScreen(navController, customerViewModel.currentCustomer?.customerId ?: 0)
         }
         composable(
             /*route = "CheckOutScreen/{customerId}/{customerName}/{customerAddress}/{telephoneNum}/{emailAddress}",*/
-            route = "CheckOutScreen/{customerId}",
-            arguments = listOf(
+            route = "CheckOutScreen",
+            /*arguments = listOf(
                 navArgument("customerId") {
                     type = NavType.IntType
                 }/*,
@@ -73,15 +73,15 @@ fun AppNavigationGraph(
                 navArgument("emailAddress") {
                     type = NavType.StringType
                 }*/
-            )
+            )*/
         ) {
-                backStackEntry ->
+            /*    backStackEntry ->
             // Gets the arguments
-            val args = backStackEntry.arguments
+            val args = backStackEntry.arguments*/
 
             CheckOutScreen(
                 navController = navController,
-                customerId = args?.getInt("customerId") ?: 0/*,
+                customerId = customerViewModel.currentCustomer?.customerId ?: 0/*,
                 customerName = args?.getString("customerName") ?: "",
                 customerAddress = args?.getString("customerAddress") ?: "",
                 telephoneNum = args?.getString("telephoneNum") ?: "",
@@ -119,14 +119,14 @@ fun AppNavigationGraph(
             )
         }
         composable(
-            route = "ProductScreen/{productId}/{customerId}",
+            route = "ProductScreen/{productId}",
             arguments = listOf(
                 navArgument("productId") {
                     type = NavType.IntType
-                },
+                }/*,
                 navArgument("customerId") {
                     type = NavType.IntType
-                }
+                }*/
             )
         ) {
                 backStackEntry ->
@@ -136,7 +136,7 @@ fun AppNavigationGraph(
             ProductScreen(
                 navController = navController,
                 productId = args?.getInt("productId") ?: 0,
-                customerId = args?.getInt("customerId") ?: 0
+                customerId = customerViewModel.currentCustomer?.customerId ?: 0
             )
         }
         composable(
@@ -144,7 +144,7 @@ fun AppNavigationGraph(
         ) {
             OrdersScreen(
                 navController = navController,
-                customerId = 1
+                customerId = customerViewModel.currentCustomer?.customerId ?: 0
             )
         }
         composable(
