@@ -16,9 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.svecs.category.data.ChiliSauce
 import com.example.svecs.data.ChiliSauceA
 import com.example.svecs.order.logic.calculateDiscountedPrice
@@ -107,6 +109,9 @@ fun ProductBriefDetailsView(
 
         // Title of a product
         Text(
+            style = TextStyle(
+                lineHeight = 32.sp
+            ),
             fontSize = MaterialTheme.typography.headlineLarge.fontSize,
             text = productName
         )
