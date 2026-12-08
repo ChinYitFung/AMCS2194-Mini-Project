@@ -297,7 +297,7 @@ fun SearchResultScreen(
                     EmptyListScreen (
                         modifier = modifier
                             .verticalScroll(rememberScrollState()),
-                        title = "No promotions available.",
+                        title = if(findPromotion) "No promotions available." else "No products match.",
                         subtitle = "Do refresh to see if there is any.",
                         onRefresh = { onRetry() }
                     )
