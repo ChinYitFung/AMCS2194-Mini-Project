@@ -281,6 +281,21 @@ fun OrderDetailScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(16.dp),
+                            text = "Status",
+                            fontSize = MaterialTheme.typography.headlineSmall.fontSize
+                        )
+
+                        Text(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            text = order!!.orderStatus
+                        )
+
+                        Text(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
                             text = "Products",
                             fontSize = MaterialTheme.typography.headlineSmall.fontSize
                         )
