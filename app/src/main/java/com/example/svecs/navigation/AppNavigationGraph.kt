@@ -21,6 +21,8 @@ import androidx.navigation.navArgument
 import com.example.svecs.UserRole.CUSTOMER
 import com.example.svecs.screen.master.customer.HomeScreen
 import com.example.svecs.product.screen.customer.ProductScreen
+import com.example.svecs.product.screen.admin.AdminProductListScreen
+import com.example.svecs.product.screen.admin.AdminAddEditProductScreen
 import com.example.svecs.search.screen.customer.SearchResultScreen
 //import com.example.svecs.catalogue.screen.customer.SearchScreen
 import com.example.svecs.customerManagement.customerManagement.customerUI.CustomerProfileScreen
@@ -223,7 +225,27 @@ fun AppNavigationGraph(
         }
 
         composable(route = "Dashboard") {
-            // DashboardScreen()
+            AdminProductListScreen(navController = navController)
+        }
+
+        composable(route = "AdminProductListScreen") {
+            AdminProductListScreen(navController = navController)
+        }
+
+        composable(
+            route = "AdminAddEditProductScreen/{productId}",
+            arguments = listOf(
+                navArgument("productId") {
+                    type = NavType.IntType
+                    defaultValue = 0
+                }
+            )
+        ) { backStackEntry ->
+            val productId = backStackEntry.arguments?.getInt("productId") ?: 0
+            AdminAddEditProductScreen(
+                navController = navController,
+                productId = productId
+            )
         }
 
         composable(route = "Reviews") {
