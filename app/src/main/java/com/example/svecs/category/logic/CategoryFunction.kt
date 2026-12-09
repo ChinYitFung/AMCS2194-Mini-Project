@@ -132,11 +132,6 @@ suspend fun fetchCategoriesWithImage(
     return categories
 }
 
-@kotlinx.serialization.Serializable
-private data class FormCategory(
-    val categoryName: String
-)
-
 suspend fun addCategory(
     supabaseUrl: String,
     supabaseKey: String,
