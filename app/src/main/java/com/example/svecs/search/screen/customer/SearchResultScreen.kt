@@ -323,7 +323,7 @@ fun SearchResultScreen(
                                 currentDate = currentDate,
                                 onClick = {
                                     navController.navigate(
-                                        route = "ProductScreen/${result.productId}/1"
+                                        route = "ProductScreen/${result.productId}"
                                     )
                                 }
                             )

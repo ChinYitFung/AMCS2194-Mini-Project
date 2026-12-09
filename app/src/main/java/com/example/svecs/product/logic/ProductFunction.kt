@@ -148,3 +148,283 @@ fun isProductLowInStock(quantity : Int) : Boolean {
 fun isProductOutOfStock(quantity: Int) : Boolean {
     return quantity == 0
 }
+
+suspend fun fetchAllProductsWithDetail(
+    supabaseUrl: String,
+    supabaseKey: String
+): List<com.example.svecs.search.logic.SearchResult>? {
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    var result: List<com.example.svecs.search.logic.SearchResult>? = null
+    withContext(Dispatchers.IO) {
+        try {
+            result = supabase.from("Product")
+                .select(
+                    columns = Columns.raw(
+                        """
+                        productId,
+                        productName,
+                        productDescription,
+                        Category(
+                            categoryId,
+                            categoryName
+                        ),
+                        quantity,
+                        price,
+                        ProductImage(
+                            productId,
+                            imageBytes
+                        ),
+                        Promotion (
+                            productId,
+                            discountPercentage,
+                            startDate,
+                            endDate
+                        )
+                        """.trimIndent()
+                    )
+                ).decodeList<com.example.svecs.search.logic.SearchResult>()
+        } catch (e: Exception) {
+            throw e
+        }
+    }
+    return result
+}
+
+suspend fun fetchProductDetailById(
+    supabaseUrl: String,
+    supabaseKey: String,
+    productId: Int
+): com.example.svecs.search.logic.SearchResult? {
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    var result: List<com.example.svecs.search.logic.SearchResult>? = null
+    withContext(Dispatchers.IO) {
+        try {
+            result = supabase.from("Product")
+                .select(
+                    columns = Columns.raw(
+                        """
+                        productId,
+                        productName,
+                        productDescription,
+                        Category(
+                            categoryId,
+                            categoryName
+                        ),
+                        quantity,
+                        price,
+                        ProductImage(
+                            productId,
+                            imageBytes
+                        ),
+                        Promotion (
+                            productId,
+                            discountPercentage,
+                            startDate,
+                            endDate
+                        )
+                        """.trimIndent()
+                    )
+                ) {
+                    filter {
+                        eq("productId", productId)
+                    }
+                }.decodeList<com.example.svecs.search.logic.SearchResult>()
+        } catch (e: Exception) {
+            throw e
+        }
+    }
+    return result?.firstOrNull()
+}
+
+suspend fun addProduct(
+    supabaseUrl: String,
+    supabaseKey: String,
+    productName: String,
+    productDescription: String?,
+    categoryId: Int?,
+    quantity: Int,
+    price: Double,
+    imageBytes: String?,
+    discountPercentage: Double?,
+    startDate: kotlinx.datetime.LocalDate?,
+    endDate: kotlinx.datetime.LocalDate?
+): Boolean {
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            val payload = FormProduct(
+                productName = productName,
+                productDescription = productDescription,
+                quantity = quantity,
+                price = price,
+                categoryId = categoryId
+            )
+            val insertedProduct = supabase.from("Product")
+                .insert(payload) {
+                    select()
+                }
+                .decodeSingle<FormInsertResponse>()
+
+            val newProductId = insertedProduct.productId
+
+            // Handle ProductImage
+            if (!imageBytes.isNullOrBlank()) {
+                supabase.from("ProductImage").insert(
+                    FormProductImage(
+                        productId = newProductId,
+                        imageBytes = imageBytes
+                    )
+                )
+            }
+
+            // Handle Promotion
+            if (discountPercentage != null && discountPercentage > 0 && startDate != null && endDate != null) {
+                val promotionPayload = mapOf(
+                    "productId" to newProductId,
+                    "discountPercentage" to discountPercentage,
+                    "startDate" to startDate.toString(),
+                    "endDate" to endDate.toString()
+                )
+                supabase.from("Promotion").insert(promotionPayload)
+            }
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw e
+        }
+    }
+}
+
+suspend fun editProduct(
+    supabaseUrl: String,
+    supabaseKey: String,
+    productId: Int,
+    productName: String,
+    productDescription: String?,
+    categoryId: Int?,
+    quantity: Int,
+    price: Double,
+    imageBytes: String?,
+    discountPercentage: Double?,
+    startDate: kotlinx.datetime.LocalDate?,
+    endDate: kotlinx.datetime.LocalDate?
+): Boolean {
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            supabase.from("Product").update(
+                {
+                    set("productName", productName)
+                    set("productDescription", productDescription)
+                    set("quantity", quantity)
+                    set("price", price)
+                    set("categoryId", categoryId)
+                }
+            ) {
+                filter {
+                    eq("productId", productId)
+                }
+            }
+
+            // Update ProductImage (Delete old & insert new if provided)
+            supabase.from("ProductImage").delete {
+                filter {
+                    eq("productId", productId)
+                }
+            }
+            if (!imageBytes.isNullOrBlank()) {
+                supabase.from("ProductImage").insert(
+                    FormProductImage(
+                        productId = productId,
+                        imageBytes = imageBytes
+                    )
+                )
+            }
+
+            // Update Promotion (Delete old & insert new if provided)
+            supabase.from("Promotion").delete {
+                filter {
+                    eq("productId", productId)
+                }
+            }
+            if (discountPercentage != null && discountPercentage > 0 && startDate != null && endDate != null) {
+                supabase.from("Promotion").insert(
+                    FormPromotion(
+                        productId = productId,
+                        discountPercentage = discountPercentage,
+                        startDate = startDate,
+                        endDate = endDate
+                    )
+                )
+            }
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw e
+        }
+    }
+}
+
+suspend fun deleteProduct(
+    supabaseUrl: String,
+    supabaseKey: String,
+    productId: Int
+): Boolean {
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            // Delete related promotion first
+            supabase.from("Promotion").delete {
+                filter {
+                    eq("productId", productId)
+                }
+            }
+            // Delete related product image
+            supabase.from("ProductImage").delete {
+                filter {
+                    eq("productId", productId)
+                }
+            }
+            // Delete product
+            supabase.from("Product").delete {
+                filter {
+                    eq("productId", productId)
+                }
+            }
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw e
+        }
+    }
+}

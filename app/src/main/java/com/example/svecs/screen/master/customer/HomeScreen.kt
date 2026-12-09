@@ -364,7 +364,7 @@ fun HomeScreen(navController : NavHostController, preview : Boolean = LocalInspe
                                 productImage = promotion.productImage,
                                 currentDate = currentDate,
                                 onClick = {
-                                    navController.navigate("ProductScreen/${promotion.productId}/1")
+                                    navController.navigate("ProductScreen/${promotion.productId}")
                                 }
                             )
                         }
