@@ -171,7 +171,7 @@ fun AdminCategoryListScreen(
         bottomBar = {
             AppBottomBar(
                 navController = navController,
-                selectedDestination = NavigationBarItem.DASHBOARD
+                selectedDestination = NavigationBarItem.PRODUCTS
             )
         },
         floatingActionButton = {

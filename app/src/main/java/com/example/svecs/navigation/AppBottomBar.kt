@@ -6,6 +6,7 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem as M3NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,10 +28,10 @@ fun AppBottomBar(
     val items = if (userRole == UserRole.ADMIN) {
         listOf(
             NavigationBarItem.HOME,
-            NavigationBarItem.CART,
+            NavigationBarItem.PRODUCTS,
 //            NavigationBarItem.SEARCH,
             NavigationBarItem.PROFILE,
-            NavigationBarItem.Dashboard
+            NavigationBarItem.DASHBOARD
         )
     } else {
         listOf(
@@ -44,6 +45,10 @@ fun AppBottomBar(
     }
 
     var selectedIndex by rememberSaveable { mutableIntStateOf(items.indexOf(selectedDestination).coerceAtLeast(0)) }
+
+    LaunchedEffect(selectedDestination, userRole) {
+        selectedIndex = items.indexOf(selectedDestination).coerceAtLeast(0)
+    }
 
     NavigationBar(windowInsets = NavigationBarDefaults.windowInsets) {
         items.forEachIndexed { index, item ->

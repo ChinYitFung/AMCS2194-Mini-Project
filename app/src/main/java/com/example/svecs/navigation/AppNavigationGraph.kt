@@ -20,12 +20,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.svecs.UserRole
-import com.example.svecs.adminManagement.adminUI.AdminDashboardScreen
-import com.example.svecs.auth.SignInScreen
-import com.example.svecs.customerManagement.customerUI.CustomerProfileScreen
-import com.example.svecs.customerManagement.customerUI.CustomerViewModel
-import com.example.svecs.customerManagement.customerUI.RegisterAccountScreen
-import com.example.svecs.UserRole.CUSTOMER
 import com.example.svecs.screen.master.customer.HomeScreen
 import com.example.svecs.product.screen.customer.ProductScreen
 import com.example.svecs.product.screen.admin.AdminProductListScreen
@@ -34,15 +28,15 @@ import com.example.svecs.category.screen.admin.AdminCategoryListScreen
 import com.example.svecs.category.screen.admin.AdminAddEditCategoryScreen
 import com.example.svecs.search.screen.customer.SearchResultScreen
 //import com.example.svecs.catalogue.screen.customer.SearchScreen
-import com.example.svecs.customerManagement.customerManagement.customerUI.CustomerProfileScreen
-import com.example.svecs.customerManagement.customerManagement.customerUI.CustomerViewModel
-import com.example.svecs.customerManagement.customerManagement.customerUI.RegisterAccountScreen
-import com.example.svecs.customerManagement.customerManagement.customerUI.SignInScreen
+import com.example.svecs.adminManagement.adminUI.AdminDashboardScreen
+import com.example.svecs.auth.SignInScreen
+import com.example.svecs.customerManagement.customerUI.CustomerProfileScreen
+import com.example.svecs.customerManagement.customerUI.CustomerViewModel
+import com.example.svecs.customerManagement.customerUI.RegisterAccountScreen
 import com.example.svecs.order.screen.customer.OrderDetailScreen
 import com.example.svecs.order.screen.customer.OrdersScreen
-import com.example.svecs.payment.PaymentHistory
 import com.example.svecs.payment.ReceiptDetails
-import com.example.svecs.product.screen.customer.ProductScreen
+import com.example.svecs.payment.PaymentHistory
 import com.example.svecs.productReview.ProductReviewScreen
 import com.example.svecs.shoppingcart.screen.customer.CheckOutScreen
 import com.example.svecs.shoppingcart.screen.customer.ShoppingCartScreen
@@ -63,101 +57,6 @@ fun AppNavigationGraph(
             composable("Home") {
                 HomeScreen(navController)
             }
-
-            composable("Cart") {
-                ShoppingCartScreen(navController, 1)
-            }
-
-            composable(
-                route = "CheckOutScreen/{customerId}",
-                arguments = listOf(
-                    navArgument("customerId") {
-                        type = NavType.IntType
-                    }
-                )
-            ) { backStackEntry ->
-                val args = backStackEntry.arguments
-                CheckOutScreen(
-                    navController = navController,
-                    customerId = args?.getInt("customerId") ?: 0
-                )
-            }
-
-            composable(
-                route = "SearchResultScreen?searchCriteria={searchCriteria}&categoryId={categoryId}/{findPromotion}",
-                arguments = listOf(
-                    navArgument("searchCriteria") {
-                        type = NavType.StringType
-                        nullable = true
-                    },
-                    navArgument("categoryId") {
-                        defaultValue = 0
-                        type = NavType.IntType
-                    },
-                    navArgument("findPromotion") {
-                        type = NavType.BoolType
-                    }
-                )
-            ) { backStackEntry ->
-                val args = backStackEntry.arguments
-                SearchResultScreen(
-                    navController = navController,
-                    searchCriteria = args?.getString("searchCriteria"),
-                    categoryId = args?.getInt("categoryId"),
-                    findPromotion = args?.getBoolean("findPromotion") ?: false
-                )
-            }
-
-            composable(
-                route = "ProductScreen/{productId}/{customerId}",
-                arguments = listOf(
-                    navArgument("productId") {
-                        type = NavType.IntType
-                    },
-                    navArgument("customerId") {
-                        type = NavType.IntType
-                    }
-                )
-            ) { backStackEntry ->
-                val args = backStackEntry.arguments
-                ProductScreen(
-                    navController = navController,
-                    productId = args?.getInt("productId") ?: 0,
-                    customerId = args?.getInt("customerId") ?: 0
-                )
-            }
-
-            composable(route = "Orders") {
-                OrdersScreen(
-                    navController = navController,
-                    customerId = 1
-                )
-            }
-
-            composable(
-                route = "OrderDetailScreen/{orderId}",
-                arguments = listOf(
-                    navArgument("orderId") {
-                        type = NavType.IntType
-                    }
-                )
-            ) { backStackEntry ->
-                val args = backStackEntry.arguments
-                OrderDetailScreen(
-                    navController = navController,
-                    orderId = args?.getInt("orderId") ?: 0
-                )
-            }
-
-            composable(route = "Profile") {
-                var authScreenState by remember { mutableIntStateOf(0) }
-    NavHost(
-        navController = navController,
-        startDestination = "Home"
-    ) {
-        composable("Home") {
-            HomeScreen(navController)
-        }
         /*composable("Search") {
             SearchScreen(navController)
         }*/
@@ -276,85 +175,80 @@ fun AppNavigationGraph(
         composable(route = "Profile") {
             var authScreenState by remember { mutableIntStateOf(0) }
 
-                Scaffold(
-                    bottomBar = {
-                        AppBottomBar(
-                            navController = navController,
-                            selectedDestination = NavigationBarItem.PROFILE
-                        )
-                    }
-                ) { innerPadding ->
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding),
-                        color = MaterialTheme.colorScheme.background
-                    ) {
-                        if (!customerViewModel.isLoggedIn) {
-                            when (authScreenState) {
-                                0 -> SignInScreen(
-                                    viewModel = customerViewModel,
-                                    onSignInSuccess = {},
-                                    onNavigateToRegister = {
-                                        customerViewModel.clearMessages()
-                                        authScreenState = 1
-                                    }
-                                )
-                                1 -> RegisterAccountScreen(
-                                    viewModel = customerViewModel,
-                                    onNavigateToLoginOrProfile = {
-                                        customerViewModel.clearMessages()
-                                        authScreenState = 0
-                                    }
-                                )
-                            }
-                        } else {
-                            CustomerProfileScreen(
+            Scaffold(
+                bottomBar = {
+                    AppBottomBar(navController = navController, selectedDestination = NavigationBarItem.PROFILE)
+                }
+            ) { innerPadding ->
+                Surface(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    if (!customerViewModel.isLoggedIn) {
+                        when (authScreenState) {
+                            0 -> SignInScreen(
                                 viewModel = customerViewModel,
-                                onNavigateToRegister = {
-                                    authScreenState = 1
+                                onSignInSuccess = {
+                                    // Logged in successfully -> Profile view renders automatically
                                 },
-                                onNavigateToSignIn = {
+                                onNavigateToRegister = {
+                                    customerViewModel.clearMessages()
+                                    authScreenState = 1
+                                }
+                            )
+                            1 -> RegisterAccountScreen(
+                                viewModel = customerViewModel,
+                                onNavigateToLoginOrProfile = {
+                                    customerViewModel.clearMessages()
                                     authScreenState = 0
                                 }
                             )
                         }
-                    }
-                }
-            }
-
-            composable(route = "History") {
-                PaymentHistory(
-                    onNavigateToReceiptDetails = { navController.navigate("ReceiptDetails") },
-                    navController = navController
-                )
-            }
-
-            composable(route = "ReceiptDetails") {
-                ReceiptDetails(userRole = UserRole.CUSTOMER, navController = navController)
-            }
-
-            composable(route = "Dashboard") {
-                Scaffold(
-                    bottomBar = {
-                        AppBottomBar(
-                            navController = navController,
-                            selectedDestination = NavigationBarItem.Dashboard
+                    } else {
+                        CustomerProfileScreen(
+                            viewModel = customerViewModel,
+                            onNavigateToRegister = {
+                                authScreenState = 1
+                            },
+                            onNavigateToSignIn = {
+                                authScreenState = 0
+                            }
                         )
                     }
-                ) { innerPadding ->
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding),
-                        color = MaterialTheme.colorScheme.background
-                    ) {
-                        AdminDashboardScreen()
-                    }
                 }
             }
+        }
+
+        composable(route = "History") {
+            PaymentHistory(
+                onNavigateToReceiptDetails = {navController.navigate("ReceiptDetails")},
+                navController = navController
+            )
+        }
+        composable(route = "ReceiptDetails") {
+            ReceiptDetails(userRole = UserRole.CUSTOMER, navController = navController)
+        }
+
         composable(route = "Dashboard") {
-            AdminProductListScreen(navController = navController)
+            Scaffold(
+                bottomBar = {
+                    AppBottomBar(
+                        navController = navController,
+                        selectedDestination = NavigationBarItem.DASHBOARD
+                    )
+                }
+            ) { innerPadding ->
+                Surface(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    AdminDashboardScreen()
+                }
+            }
         }
 
         composable(route = "AdminProductListScreen") {
@@ -400,6 +294,7 @@ fun AppNavigationGraph(
         composable(route = "Reviews") {
             ProductReviewScreen(navController = navController)
         }
+      }
     }
 }
 

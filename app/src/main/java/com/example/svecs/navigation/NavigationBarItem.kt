@@ -9,5 +9,6 @@ enum class NavigationBarItem(val icon: Int, val label: String, val route: String
     ORDERS(icon = R.drawable.outline_package_2_24, label = "Orders", route = "Orders"),
     PROFILE(icon = R.drawable.outline_account_circle_24, label = "Profile", route = "Profile"),
     HISTORY(icon = R.drawable.outline_reviews_24, label = "History", route = "History"),
-    Dashboard(icon = R.drawable.outline_category_24, label = "Dashboard", route = "Dashboard")
+    DASHBOARD(icon = R.drawable.outline_category_24, label = "Dashboard", route = "Dashboard"),
+    PRODUCTS(icon = R.drawable.outline_package_2_24, label = "Products", route = "AdminProductListScreen"),
 }
