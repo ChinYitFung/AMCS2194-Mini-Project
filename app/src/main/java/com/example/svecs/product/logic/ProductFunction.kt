@@ -270,7 +270,7 @@ suspend fun addProduct(
 
     return withContext(Dispatchers.IO) {
         try {
-            val payload = InsertProductPayload(
+            val payload = FormProduct(
                 productName = productName,
                 productDescription = productDescription,
                 quantity = quantity,
@@ -281,7 +281,7 @@ suspend fun addProduct(
                 .insert(payload) {
                     select()
                 }
-                .decodeSingle<InsertProductResponse>()
+                .decodeSingle<FormInsertResponse>()
 
             val newProductId = insertedProduct.productId
 

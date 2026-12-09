@@ -3,6 +3,6 @@ package com.example.svecs.product.logic
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class InsertProductResponse(
+data class FormInsertResponse(
     val productId: Int
 )
