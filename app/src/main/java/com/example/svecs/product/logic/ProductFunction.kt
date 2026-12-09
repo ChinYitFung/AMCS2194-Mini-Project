@@ -150,15 +150,6 @@ fun isProductOutOfStock(quantity: Int) : Boolean {
 }
 
 @kotlinx.serialization.Serializable
-private data class InsertProductPayload(
-    val productName: String,
-    val productDescription: String?,
-    val quantity: Int,
-    val price: Double,
-    val categoryId: Int?
-)
-
-@kotlinx.serialization.Serializable
 private data class InsertProductResponse(
     val productId: Int
 )
