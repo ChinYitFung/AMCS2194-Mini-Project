@@ -287,11 +287,12 @@ suspend fun addProduct(
 
             // Handle ProductImage
             if (!imageBytes.isNullOrBlank()) {
-                val imagePayload = mapOf(
-                    "productId" to newProductId,
-                    "imageBytes" to imageBytes
+                supabase.from("ProductImage").insert(
+                    FormProductImage(
+                        productId = newProductId,
+                        imageBytes = imageBytes
+                    )
                 )
-                supabase.from("ProductImage").insert(imagePayload)
             }
 
             // Handle Promotion
@@ -335,15 +336,15 @@ suspend fun editProduct(
 
     return withContext(Dispatchers.IO) {
         try {
-            // Update product fields
-            val productUpdateMap = mapOf(
-                "productName" to productName,
-                "productDescription" to productDescription,
-                "quantity" to quantity,
-                "price" to price,
-                "categoryId" to categoryId
-            )
-            supabase.from("Product").update(productUpdateMap) {
+            supabase.from("Product").update(
+                {
+                    set("productName", productName)
+                    set("productDescription", productDescription)
+                    set("quantity", quantity)
+                    set("price", price)
+                    set("categoryId", categoryId)
+                }
+            ) {
                 filter {
                     eq("productId", productId)
                 }
@@ -356,11 +357,12 @@ suspend fun editProduct(
                 }
             }
             if (!imageBytes.isNullOrBlank()) {
-                val imagePayload = mapOf(
-                    "productId" to productId,
-                    "imageBytes" to imageBytes
+                supabase.from("ProductImage").insert(
+                    FormProductImage(
+                        productId = productId,
+                        imageBytes = imageBytes
+                    )
                 )
-                supabase.from("ProductImage").insert(imagePayload)
             }
 
             // Update Promotion (Delete old & insert new if provided)
@@ -370,13 +372,14 @@ suspend fun editProduct(
                 }
             }
             if (discountPercentage != null && discountPercentage > 0 && startDate != null && endDate != null) {
-                val promotionPayload = mapOf(
-                    "productId" to productId,
-                    "discountPercentage" to discountPercentage,
-                    "startDate" to startDate.toString(),
-                    "endDate" to endDate.toString()
+                supabase.from("Promotion").insert(
+                    FormPromotion(
+                        productId = productId,
+                        discountPercentage = discountPercentage,
+                        startDate = startDate,
+                        endDate = endDate
+                    )
                 )
-                supabase.from("Promotion").insert(promotionPayload)
             }
             true
         } catch (e: Exception) {
