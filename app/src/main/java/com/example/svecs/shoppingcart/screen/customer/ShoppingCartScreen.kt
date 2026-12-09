@@ -256,8 +256,8 @@ fun ShoppingCartScreen(
                             val customerAddress = JohnDoe.customer.customerAddress
                             val telephoneNum = JohnDoe.customer.telephoneNum
                             val emailAddress = JohnDoe.customer.emailAddress*/
-                            //navController.navigate("CheckOutScreen/$customerId/$customerName/$customerAddress/$telephoneNum/$emailAddress")
-                            navController.navigate("CheckOutScreen/$customerId")
+                            //navController.navigate("CheckOutScreen/$customerName/$customerAddress/$telephoneNum/$emailAddress")
+                            navController.navigate("CheckOutScreen")
                         }
                     }
                 ) {
@@ -486,7 +486,7 @@ fun ShoppingCartItem(
                 .clickable(
                     enabled = true,
                     onClick = {
-                        navController.navigate("ProductScreen/${shoppingCart.productId}/1")
+                        navController.navigate("ProductScreen/${shoppingCart.productId}")
                     }
                 ),
             leadingContent = {

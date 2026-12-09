@@ -143,7 +143,7 @@ fun CartQuantityForm(
                 onDismissSuccess()
                 // Goes to the purchase product page whenever successful
                 if(buy) {
-                    navController.navigate("CheckOutScreen/$customerId")
+                    navController.navigate("CheckOutScreen")
                 }
             }
         } catch(e: Exception) {
@@ -167,7 +167,7 @@ fun CartQuantityForm(
                 Toast.makeText(context, "The quantity was edited successfully.", Toast.LENGTH_SHORT).show()
                 onDismissSuccess()
                 if(buy) {
-                    navController.navigate("CheckOutScreen/$customerId")
+                    navController.navigate("CheckOutScreen")
                 }
             }
         } catch(e: Exception) {
