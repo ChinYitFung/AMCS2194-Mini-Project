@@ -108,7 +108,7 @@ fun AdminCategoryListScreen(
     var categoryToDelete: Category? by remember { mutableStateOf(null) }
 
     suspend fun loadCategories() {
-        if (connected) {
+        /*if (connected) {*/
             isLoading = true
             withContext(Dispatchers.Main) {
                 try {
@@ -124,9 +124,9 @@ fun AdminCategoryListScreen(
                 }
             }
             isLoading = false
-        } else {
+        /*} else {
             Toast.makeText(context, "But, you're offline...", Toast.LENGTH_SHORT).show()
-        }
+        }*/
     }
 
     fun onRetry() {

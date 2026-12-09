@@ -171,8 +171,9 @@ suspend fun editCategory(
 
     return withContext(Dispatchers.IO) {
         try {
-            val updateMap = mapOf("categoryName" to categoryName)
-            supabase.from("Category").update(updateMap) {
+            supabase.from("Category").update({
+                set("categoryName", categoryName)
+            }) {
                 filter {
                     eq("categoryId", categoryId)
                 }
