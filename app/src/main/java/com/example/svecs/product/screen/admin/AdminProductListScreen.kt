@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -39,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
@@ -325,10 +327,11 @@ fun AdminProductListItem(
             leadingContent = {
                 Base64ImageViewer(
                     modifier = Modifier
-                        .height(64.dp)
+                        .size(64.dp)
                         .clip(shape = MaterialTheme.shapes.medium),
                     imageBytes = product.productImage?.imageBytes,
-                    colorFilter = if (isProductOutOfStock(product.quantity)) outOfStockColorFilter() else null
+                    colorFilter = if (isProductOutOfStock(product.quantity)) outOfStockColorFilter() else null,
+                    contentScale = ContentScale.Crop
                 )
             },
             content = {
