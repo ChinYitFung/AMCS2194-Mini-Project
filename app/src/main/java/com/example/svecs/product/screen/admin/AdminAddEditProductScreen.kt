@@ -120,8 +120,18 @@ fun AdminAddEditProductScreen(
 
     // Validation state
     var productNameError by remember { mutableStateOf(false) }
+    var categoryError by remember { mutableStateOf(false) }
     var quantityError by remember { mutableStateOf(false) }
     var priceError by remember { mutableStateOf(false) }
+
+    var discountError by remember { mutableStateOf(false) }
+    var discountErrorMsg by remember { mutableStateOf("") }
+    var startDateError by remember { mutableStateOf(false) }
+    var startDateErrorMsg by remember { mutableStateOf("") }
+    var endDateError by remember { mutableStateOf(false) }
+    var endDateErrorMsg by remember { mutableStateOf("") }
+
+    val hasAnyPromotionField = discountPercentageText.isNotBlank() || startDateText.isNotBlank() || endDateText.isNotBlank()
 
     // Category Dropdown state
     var categories by remember { mutableStateOf<List<Category>>(emptyList()) }
@@ -220,6 +230,13 @@ fun AdminAddEditProductScreen(
             productNameError = false
         }
 
+        if (selectedCategory == null) {
+            categoryError = true
+            isValid = false
+        } else {
+            categoryError = false
+        }
+
         val qty = quantityText.toIntOrNull()
         if (qty == null || qty < 0) {
             quantityError = true
@@ -234,6 +251,72 @@ fun AdminAddEditProductScreen(
             isValid = false
         } else {
             priceError = false
+        }
+
+        // Promotion validation: if ANY field is entered, ALL 3 promotion fields become mandatory
+        if (hasAnyPromotionField) {
+            val discount = discountPercentageText.toDoubleOrNull()
+            if (discountPercentageText.isBlank()) {
+                discountError = true
+                discountErrorMsg = "Discount percentage is required"
+                isValid = false
+            } else if (discount == null || discount <= 0 || discount > 100) {
+                discountError = true
+                discountErrorMsg = "Enter a valid percentage (1-100%)"
+                isValid = false
+            } else {
+                discountError = false
+                discountErrorMsg = ""
+            }
+
+            var parsedStartDate: LocalDate? = null
+            if (startDateText.isBlank()) {
+                startDateError = true
+                startDateErrorMsg = "Start date is required"
+                isValid = false
+            } else {
+                try {
+                    parsedStartDate = LocalDate.parse(startDateText.trim())
+                    startDateError = false
+                    startDateErrorMsg = ""
+                } catch (e: Exception) {
+                    startDateError = true
+                    startDateErrorMsg = "Invalid date format (YYYY-MM-DD)"
+                    isValid = false
+                }
+            }
+
+            var parsedEndDate: LocalDate? = null
+            if (endDateText.isBlank()) {
+                endDateError = true
+                endDateErrorMsg = "End date is required"
+                isValid = false
+            } else {
+                try {
+                    parsedEndDate = LocalDate.parse(endDateText.trim())
+                    endDateError = false
+                    endDateErrorMsg = ""
+                } catch (e: Exception) {
+                    endDateError = true
+                    endDateErrorMsg = "Invalid date format (YYYY-MM-DD)"
+                    isValid = false
+                }
+            }
+
+            if (parsedStartDate != null && parsedEndDate != null && !startDateError && !endDateError) {
+                if (parsedEndDate < parsedStartDate) {
+                    endDateError = true
+                    endDateErrorMsg = "End date cannot be before start date"
+                    isValid = false
+                }
+            }
+        } else {
+            discountError = false
+            startDateError = false
+            endDateError = false
+            discountErrorMsg = ""
+            startDateErrorMsg = ""
+            endDateErrorMsg = ""
         }
 
         if (!isValid) {
@@ -401,10 +484,13 @@ fun AdminAddEditProductScreen(
                         onExpandedChange = { categoryExpanded = !categoryExpanded && !isSubmitting }
                     ) {
                         OutlinedTextField(
-                            value = selectedCategory?.categoryName ?: "None (No Category)",
+                            value = selectedCategory?.categoryName ?: "",
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("Category (Optional)") },
+                            label = { Text("Category *") },
+                            placeholder = { Text("Select a Category") },
+                            isError = categoryError,
+                            supportingText = { if (categoryError) Text("Category is required") },
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
                             modifier = Modifier
                                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -415,21 +501,23 @@ fun AdminAddEditProductScreen(
                             expanded = categoryExpanded,
                             onDismissRequest = { categoryExpanded = false }
                         ) {
-                            DropdownMenuItem(
-                                text = { Text("None (No Category)") },
-                                onClick = {
-                                    selectedCategory = null
-                                    categoryExpanded = false
-                                }
-                            )
-                            categories.forEach { cat ->
+                            if (categories.isEmpty()) {
                                 DropdownMenuItem(
-                                    text = { Text(cat.categoryName) },
-                                    onClick = {
-                                        selectedCategory = cat
-                                        categoryExpanded = false
-                                    }
+                                    text = { Text("No categories available") },
+                                    onClick = { categoryExpanded = false },
+                                    enabled = false
                                 )
+                            } else {
+                                categories.forEach { cat ->
+                                    DropdownMenuItem(
+                                        text = { Text(cat.categoryName) },
+                                        onClick = {
+                                            selectedCategory = cat
+                                            categoryError = false
+                                            categoryExpanded = false
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
@@ -491,16 +579,22 @@ fun AdminAddEditProductScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Text(
-                                text = "Promotion (Optional)",
-                                style = MaterialTheme.typography.titleMedium
+                                text = if (hasAnyPromotionField) "Promotion Details (All 3 fields required)" else "Promotion Details (Optional)",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = if (hasAnyPromotionField) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                             )
 
                             // Discount Percentage
                             OutlinedTextField(
                                 value = discountPercentageText,
-                                onValueChange = { discountPercentageText = it },
-                                label = { Text("Discount Percentage (%)") },
+                                onValueChange = {
+                                    discountPercentageText = it
+                                    if (discountError) discountError = false
+                                },
+                                label = { Text(if (hasAnyPromotionField) "Discount Percentage (%) *" else "Discount Percentage (%)") },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                isError = discountError,
+                                supportingText = { if (discountError) Text(discountErrorMsg) },
                                 modifier = Modifier.fillMaxWidth(),
                                 enabled = !isSubmitting
                             )
@@ -508,12 +602,22 @@ fun AdminAddEditProductScreen(
                             // Start Date
                             OutlinedTextField(
                                 value = startDateText,
-                                onValueChange = { startDateText = it },
-                                label = { Text("Start Date (YYYY-MM-DD)") },
+                                onValueChange = {
+                                    startDateText = it
+                                    if (startDateError) startDateError = false
+                                },
+                                label = { Text(if (hasAnyPromotionField) "Start Date (YYYY-MM-DD) *" else "Start Date (YYYY-MM-DD)") },
+                                isError = startDateError,
+                                supportingText = { if (startDateError) Text(startDateErrorMsg) },
                                 modifier = Modifier.fillMaxWidth(),
                                 trailingIcon = {
                                     IconButton(
-                                        onClick = { showDatePicker(startDateText) { startDateText = it } },
+                                        onClick = {
+                                            showDatePicker(startDateText) {
+                                                startDateText = it
+                                                if (startDateError) startDateError = false
+                                            }
+                                        },
                                         enabled = !isSubmitting
                                     ) {
                                         Icon(
@@ -528,12 +632,22 @@ fun AdminAddEditProductScreen(
                             // End Date
                             OutlinedTextField(
                                 value = endDateText,
-                                onValueChange = { endDateText = it },
-                                label = { Text("End Date (YYYY-MM-DD)") },
+                                onValueChange = {
+                                    endDateText = it
+                                    if (endDateError) endDateError = false
+                                },
+                                label = { Text(if (hasAnyPromotionField) "End Date (YYYY-MM-DD) *" else "End Date (YYYY-MM-DD)") },
+                                isError = endDateError,
+                                supportingText = { if (endDateError) Text(endDateErrorMsg) },
                                 modifier = Modifier.fillMaxWidth(),
                                 trailingIcon = {
                                     IconButton(
-                                        onClick = { showDatePicker(endDateText) { endDateText = it } },
+                                        onClick = {
+                                            showDatePicker(endDateText) {
+                                                endDateText = it
+                                                if (endDateError) endDateError = false
+                                            }
+                                        },
                                         enabled = !isSubmitting
                                     ) {
                                         Icon(

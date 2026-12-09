@@ -114,7 +114,7 @@ fun AdminProductListScreen(
 
     // Defines asynchronous functions
     suspend fun loadProducts() {
-        if (connected) {
+        /*if (connected) {*/
             isLoading = true
             withContext(Dispatchers.Main) {
                 try {
@@ -130,9 +130,9 @@ fun AdminProductListScreen(
                 }
             }
             isLoading = false
-        } else {
+        /*} else {
             Toast.makeText(context, "But, you're offline...", Toast.LENGTH_SHORT).show()
-        }
+        }*/
     }
 
     fun onRetry() {
