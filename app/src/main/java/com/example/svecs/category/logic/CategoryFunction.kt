@@ -131,3 +131,88 @@ suspend fun fetchCategoriesWithImage(
     // Returns the list of categories to the calling function
     return categories
 }
+
+@kotlinx.serialization.Serializable
+private data class FormCategory(
+    val categoryName: String
+)
+
+suspend fun addCategory(
+    supabaseUrl: String,
+    supabaseKey: String,
+    categoryName: String
+): Boolean {
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            val payload = FormCategory(categoryName = categoryName)
+            supabase.from("Category").insert(payload)
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw e
+        }
+    }
+}
+
+suspend fun editCategory(
+    supabaseUrl: String,
+    supabaseKey: String,
+    categoryId: Int,
+    categoryName: String
+): Boolean {
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            val updateMap = mapOf("categoryName" to categoryName)
+            supabase.from("Category").update(updateMap) {
+                filter {
+                    eq("categoryId", categoryId)
+                }
+            }
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw e
+        }
+    }
+}
+
+suspend fun deleteCategory(
+    supabaseUrl: String,
+    supabaseKey: String,
+    categoryId: Int
+): Boolean {
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            supabase.from("Category").delete {
+                filter {
+                    eq("categoryId", categoryId)
+                }
+            }
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            throw e
+        }
+    }
+}

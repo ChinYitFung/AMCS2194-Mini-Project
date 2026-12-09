@@ -23,6 +23,8 @@ import com.example.svecs.screen.master.customer.HomeScreen
 import com.example.svecs.product.screen.customer.ProductScreen
 import com.example.svecs.product.screen.admin.AdminProductListScreen
 import com.example.svecs.product.screen.admin.AdminAddEditProductScreen
+import com.example.svecs.category.screen.admin.AdminCategoryListScreen
+import com.example.svecs.category.screen.admin.AdminAddEditCategoryScreen
 import com.example.svecs.search.screen.customer.SearchResultScreen
 //import com.example.svecs.catalogue.screen.customer.SearchScreen
 import com.example.svecs.customerManagement.customerManagement.customerUI.CustomerProfileScreen
@@ -245,6 +247,26 @@ fun AppNavigationGraph(
             AdminAddEditProductScreen(
                 navController = navController,
                 productId = productId
+            )
+        }
+
+        composable(route = "AdminCategoryListScreen") {
+            AdminCategoryListScreen(navController = navController)
+        }
+
+        composable(
+            route = "AdminAddEditCategoryScreen/{categoryId}",
+            arguments = listOf(
+                navArgument("categoryId") {
+                    type = NavType.IntType
+                    defaultValue = 0
+                }
+            )
+        ) { backStackEntry ->
+            val categoryId = backStackEntry.arguments?.getInt("categoryId") ?: 0
+            AdminAddEditCategoryScreen(
+                navController = navController,
+                categoryId = categoryId
             )
         }
 
