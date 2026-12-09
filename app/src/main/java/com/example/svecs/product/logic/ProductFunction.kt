@@ -149,11 +149,6 @@ fun isProductOutOfStock(quantity: Int) : Boolean {
     return quantity == 0
 }
 
-@kotlinx.serialization.Serializable
-private data class InsertProductResponse(
-    val productId: Int
-)
-
 suspend fun fetchAllProductsWithDetail(
     supabaseUrl: String,
     supabaseKey: String
