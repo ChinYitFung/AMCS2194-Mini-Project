@@ -39,6 +39,7 @@ import com.example.svecs.payment.model.Receipt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PaymentHistory(
+    customerId: Int = 0,
     onNavigateToReceiptDetails: () -> Unit,
     navController : NavHostController
 ) {
@@ -48,8 +49,12 @@ fun PaymentHistory(
     var receipts by remember { mutableStateOf<List<Receipt>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
 
-    LaunchedEffect(Unit) {
-        receipts = getReceipts(supabaseUrl, supabaseKey)
+    LaunchedEffect(customerId) {
+        receipts = if (customerId > 0) {
+            getReceiptsByCustomerId(supabaseUrl, supabaseKey, customerId)
+        } else {
+            getReceipts(supabaseUrl, supabaseKey)
+        }
         isLoading = false
     }
 
@@ -103,5 +108,5 @@ fun PaymentHistory(
 @Preview
 @Composable
 fun RHS_Preview() {
-    PaymentHistory(onNavigateToReceiptDetails = {}, rememberNavController())
+    PaymentHistory(customerId = 1, onNavigateToReceiptDetails = {}, navController = rememberNavController())
 }

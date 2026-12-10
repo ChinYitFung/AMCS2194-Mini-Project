@@ -222,8 +222,10 @@ fun AppNavigationGraph(
         }
 
         composable(route = "History") {
+            val custId = customerViewModel.currentCustomer?.customerId ?: 0
             PaymentHistory(
-                onNavigateToReceiptDetails = {navController.navigate("ReceiptDetails")},
+                customerId = custId,
+                onNavigateToReceiptDetails = { navController.navigate("ReceiptDetails") },
                 navController = navController
             )
         }
