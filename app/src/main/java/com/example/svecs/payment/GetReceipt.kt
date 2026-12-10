@@ -1,6 +1,7 @@
 package com.example.svecs.payment
 
 import android.util.Log
+import com.example.svecs.order.logic.fetchOrdersByCustomerId
 import com.example.svecs.payment.model.Receipt
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
@@ -12,7 +13,6 @@ import kotlinx.coroutines.withContext
 suspend fun getReceipts(
     supabaseUrl: String,
     supabaseKey: String,
-//    receiptId: Int
 ) : List<Receipt> {
     val supabase = createSupabaseClient(
         supabaseUrl = supabaseUrl,
@@ -31,6 +31,71 @@ suspend fun getReceipts(
         } catch (e: Exception) {
             Log.e("SUPABASE_ERROR", "Failed to fetch receipts: ${e.message}", e)
             emptyList()
+        }
+    }
+}
+
+suspend fun getReceiptsByCustomerId(
+    supabaseUrl: String,
+    supabaseKey: String,
+    customerId: Int
+) : List<Receipt> {
+    if (customerId <= 0) return emptyList()
+
+    return withContext(Dispatchers.IO) {
+        try {
+            val orders = fetchOrdersByCustomerId(supabaseUrl, supabaseKey, customerId)
+            val orderIds = orders?.map { it.orderId } ?: emptyList()
+            if (orderIds.isEmpty()) return@withContext emptyList()
+
+            val supabase = createSupabaseClient(
+                supabaseUrl = supabaseUrl,
+                supabaseKey = supabaseKey
+            ) {
+                install(Postgrest)
+            }
+
+            supabase.from("Receipt")
+                .select(columns = Columns.ALL) {
+                    filter {
+                        isIn("orderId", orderIds)
+                    }
+                    order(column = "receiptId", order = io.github.jan.supabase.postgrest.query.Order.DESCENDING)
+                }
+                .decodeList<Receipt>()
+        } catch (e: Exception) {
+            Log.e("SUPABASE_ERROR", "Failed to fetch receipts for customer $customerId: ${e.message}", e)
+            emptyList()
+        }
+    }
+}
+
+suspend fun getReceiptByReceiptId(
+    supabaseUrl: String,
+    supabaseKey: String,
+    receiptId: Int
+) : Receipt? {
+    if (receiptId <= 0) return null
+
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            supabase.from("Receipt")
+                .select(columns = Columns.ALL) {
+                    filter {
+                        eq("receiptId", receiptId)
+                    }
+                }
+                .decodeSingleOrNull<Receipt>()
+        } catch (e: Exception) {
+            Log.e("SUPABASE_ERROR", "Failed to fetch receipt $receiptId: ${e.message}", e)
+            null
         }
     }
 }

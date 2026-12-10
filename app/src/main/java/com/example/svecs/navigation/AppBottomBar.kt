@@ -6,7 +6,6 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem as M3NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -14,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.svecs.UserRole
 
 val LocalUserRole = compositionLocalOf { UserRole.CUSTOMER }
@@ -44,24 +44,22 @@ fun AppBottomBar(
         )
     }
 
-    var selectedIndex by rememberSaveable { mutableIntStateOf(items.indexOf(selectedDestination).coerceAtLeast(0)) }
-
-    LaunchedEffect(selectedDestination, userRole) {
-        selectedIndex = items.indexOf(selectedDestination).coerceAtLeast(0)
-    }
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+    val currentItemIndex = items.indexOfFirst { it.route == currentRoute }
+    val selectedIndex = if (currentItemIndex >= 0) currentItemIndex else items.indexOf(selectedDestination).coerceAtLeast(0)
 
     NavigationBar(windowInsets = NavigationBarDefaults.windowInsets) {
         items.forEachIndexed { index, item ->
             M3NavigationBarItem(
                 selected = selectedIndex == index,
                 onClick = {
-                    selectedIndex = index
                     navController.navigate(route = item.route) {
                         popUpTo(navController.graph.startDestinationId) {
                             saveState = true
                         }
                         launchSingleTop = true
-                        restoreState = true
+                        restoreState = (item.route != "Home")
                     }
                 },
                 icon = {

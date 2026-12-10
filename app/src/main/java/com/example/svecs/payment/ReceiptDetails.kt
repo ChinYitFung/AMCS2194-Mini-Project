@@ -1,47 +1,83 @@
 package com.example.svecs.payment
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.example.svecs.R
 import com.example.svecs.UserRole
 import com.example.svecs.navigation.AppBottomBar
 import com.example.svecs.navigation.NavigationBarItem
-
+import com.example.svecs.orderdetail.logic.OrderDetailItem
+import com.example.svecs.orderdetail.logic.fetchOrderDetailsByOrderId
+import com.example.svecs.payment.model.Receipt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReceiptDetails(
+    receiptId: Int = 0,
     userRole: UserRole = UserRole.CUSTOMER,
-    navController : NavHostController
+    navController: NavHostController,
+    preview: Boolean = LocalInspectionMode.current
 ) {
-    val paymentDetails = listOf("Item", "Quantity", "Payment\nMethod ", "Subtotal ", "SST ", "Date ", "Time ", "Status ")
+    val supabaseUrl = stringResource(R.string.supabase_db_name)
+    val supabaseKey = stringResource(R.string.supabase_db_key)
+
+    var receipt by remember { mutableStateOf<Receipt?>(null) }
+    var orderDetails by remember { mutableStateOf<List<OrderDetailItem>?>(null) }
+    var isLoading by remember { mutableStateOf(true) }
     var remark by remember { mutableStateOf("") }
-    
+
+    LaunchedEffect(receiptId) {
+        if (!preview && receiptId > 0) {
+            isLoading = true
+            receipt = getReceiptByReceiptId(supabaseUrl, supabaseKey, receiptId)
+            receipt?.orderId?.let { oId ->
+                orderDetails = fetchOrderDetailsByOrderId(supabaseUrl, supabaseKey, oId)
+            }
+            remark = receipt?.administratorRemarks ?: ""
+            isLoading = false
+        } else {
+            isLoading = false
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -49,7 +85,7 @@ fun ReceiptDetails(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.primary
                 ),
-                title = { Text("Details") },
+                title = { Text(if (receiptId > 0) "Receipt Details #$receiptId" else "Receipt Details") },
                 navigationIcon = {
                     IconButton(
                         onClick = { navController.popBackStack() }
@@ -66,66 +102,114 @@ fun ReceiptDetails(
             )
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-        ) {
-            Text(
-                modifier = Modifier.padding(vertical = 20.dp, horizontal = 15.dp),
-                text = "(Grand total here)",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-            paymentDetails.forEach { detail ->
-                HorizontalDivider(
-                    color = Color.LightGray,
-                    thickness = 1.dp
-                )
-                Row(
-                    modifier = Modifier
-                        .padding(
-                            vertical = 10.dp,
-                            horizontal = 15.dp
-                        )
-                ) {
-                    Text(
-                        text = detail,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                }
+        if (isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
             }
-            HorizontalDivider(
-                color = Color.LightGray,
-                thickness = 1.dp
-            )
+        } else {
+            val r = receipt
             Column(
                 modifier = Modifier
-                    .padding(
-                        vertical = 10.dp,
-                        horizontal = 15.dp
-                    )
+                    .padding(innerPadding)
+                    .verticalScroll(rememberScrollState())
             ) {
                 Text(
-                    text = "Admin Remark ",
-                    style = MaterialTheme.typography.titleMedium
+                    modifier = Modifier.padding(vertical = 20.dp, horizontal = 15.dp),
+                    text = if (r != null) "Grand Total: RM ${String.format(java.util.Locale.ENGLISH, "%.2f", r.grandTotal)}" else "Grand Total: N/A",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
                 )
 
-                if (userRole == UserRole.ADMIN) {
-                    OutlinedTextField(
-                        value = remark,
-                        onValueChange = { remark = it },
+                HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
+
+                val detailsList = listOf(
+                    "Receipt ID" to (r?.receiptId?.toString() ?: "N/A"),
+                    "Subtotal" to if (r != null) "RM ${String.format(java.util.Locale.ENGLISH, "%.2f", r.subtotal)}" else "N/A",
+                    "SST (6%)" to if (r != null) "RM ${String.format(java.util.Locale.ENGLISH, "%.2f", r.salesServiceTax)}" else "N/A",
+                    "Payment Status" to (r?.paymentStatus ?: "N/A"),
+                    "Payment Date/Time" to (r?.paymentDateTime ?: "N/A")
+                )
+
+                detailsList.forEach { (label, value) ->
+                    Row(
                         modifier = Modifier
-                            .padding(
-                                vertical = 10.dp,
-                                horizontal = 0.dp
-                            )
-                            .fillMaxWidth(),
-                        placeholder = { Text("Enter Remark") },
-                        minLines = 3,
-                        maxLines = 8
+                            .fillMaxWidth()
+                            .padding(vertical = 12.dp, horizontal = 15.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = value,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                    HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
+                }
+
+                if (!orderDetails.isNullOrEmpty()) {
+                    Column(modifier = Modifier.padding(15.dp)) {
+                        Text(
+                            text = "Purchased Items",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        orderDetails?.forEach { item ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "${item.product.productName} (x${item.quantity})",
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Text(
+                                    text = "RM ${String.format("%.2f", item.price * item.quantity)}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+                    HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
+                }
+
+                Column(
+                    modifier = Modifier.padding(vertical = 15.dp, horizontal = 15.dp)
+                ) {
+                    Text(
+                        text = "Admin Remark",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
                     )
-                } else {
-                    Text("No remark yet")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    if (userRole == UserRole.ADMIN) {
+                        OutlinedTextField(
+                            value = remark,
+                            onValueChange = { remark = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text("Enter Remark") },
+                            minLines = 3,
+                            maxLines = 8
+                        )
+                    } else {
+                        Text(
+                            text = if (remark.isNotBlank()) remark else "No remark yet",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

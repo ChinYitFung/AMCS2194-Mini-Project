@@ -34,6 +34,7 @@ private data class InsertOrderDetailPayload(
 
 @Serializable
 private data class InsertReceiptPayload(
+    val orderId: Int? = null,
     val subtotal: Double,
     val salesServiceTax: Double,
     val grandTotal: Double,
@@ -94,6 +95,7 @@ suspend fun processPaymentAndCreateOrder(
             // 3. Insert Receipt record into Supabase
             val currentDateTime = LocalDateTime.now().toString()
             val receiptPayload = InsertReceiptPayload(
+                orderId = newOrderId,
                 subtotal = subtotal,
                 salesServiceTax = sst,
                 grandTotal = grandTotal,

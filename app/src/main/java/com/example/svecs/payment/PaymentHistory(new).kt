@@ -39,7 +39,8 @@ import com.example.svecs.payment.model.Receipt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PaymentHistory(
-    onNavigateToReceiptDetails: () -> Unit,
+    customerId: Int = 0,
+    onNavigateToReceiptDetails: (Int) -> Unit,
     navController : NavHostController
 ) {
     val supabaseUrl = stringResource(R.string.supabase_db_name)
@@ -48,8 +49,12 @@ fun PaymentHistory(
     var receipts by remember { mutableStateOf<List<Receipt>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
 
-    LaunchedEffect(Unit) {
-        receipts = getReceipts(supabaseUrl, supabaseKey)
+    LaunchedEffect(customerId) {
+        receipts = if (customerId > 0) {
+            getReceiptsByCustomerId(supabaseUrl, supabaseKey, customerId)
+        } else {
+            getReceipts(supabaseUrl, supabaseKey)
+        }
         isLoading = false
     }
 
@@ -78,7 +83,7 @@ fun PaymentHistory(
                 items(receipts) { receipt ->
                     Card(
                         onClick = {
-                            onNavigateToReceiptDetails()
+                            onNavigateToReceiptDetails(receipt.receiptId)
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -89,7 +94,7 @@ fun PaymentHistory(
                                 text = "Receipt #${receipt.receiptId}",
                                 style = MaterialTheme.typography.titleMedium
                             )
-                            Text(text = "Total: $${receipt.grandTotal}")
+                            Text(text = "Total: RM ${String.format(java.util.Locale.ENGLISH, "%.2f", receipt.grandTotal)}")
                             Text(text = "Status: ${receipt.paymentStatus}")
                             Text(text = "Date: ${receipt.paymentDateTime}")
                         }
@@ -103,5 +108,5 @@ fun PaymentHistory(
 @Preview
 @Composable
 fun RHS_Preview() {
-    PaymentHistory(onNavigateToReceiptDetails = {}, rememberNavController())
+    PaymentHistory(customerId = 1, onNavigateToReceiptDetails = {}, navController = rememberNavController())
 }

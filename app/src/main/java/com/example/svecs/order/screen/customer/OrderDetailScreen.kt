@@ -409,8 +409,7 @@ fun OrderDetailScreen(
                                                         .fillMaxWidth()
                                                         .clickable {
                                                             showSelectProductDialog = false
-                                                            val custId = order?.customerId ?: 1
-                                                            navController.navigate("ProductScreen/${orderDetail.productId}/$custId")
+                                                            navController.navigate("ProductScreen/${orderDetail.productId}")
                                                         },
                                                     headlineContent = {
                                                         Text(orderDetail.product.productName)
