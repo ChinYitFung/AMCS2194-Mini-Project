@@ -1,19 +1,20 @@
-package com.example.svecs.customerManagement.customerManagement.repository
+package com.example.svecs.customerManagement.repository
 
-import com.example.svecs.UserRole
-import com.example.svecs.customerManagement.customerManagement.model.Order
-import com.example.svecs.customerManagement.customerManagement.model.OrderStatus
-import com.example.svecs.customerManagement.customerManagement.model.User
-import com.example.svecs.util.PasswordUtils
+import com.example.svecs.adminManagement.model.Administrator
+import com.example.svecs.customerManagement.model.Order
+import com.example.svecs.customerManagement.model.OrderStatus
+import com.example.svecs.customerManagement.model.User
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/**
+ * Repository performing database operations for Customer and Admin tables.
+ */
 class CustomerRepository {
 
-    // Supabase Client initialized with tokens from tokens.xml
     private val supabase = createSupabaseClient(
         supabaseUrl = "https://bcfuqqptgklyjbmsvuyj.supabase.co",
         supabaseKey = "sb_publishable_Rl-39VgpRvv8yCobcU-mcw_dMN-CkoH"
@@ -21,11 +22,9 @@ class CustomerRepository {
         install(Postgrest)
     }
 
-    // Local fallback/cache table for orders
     private val localOrderTable = mutableListOf<Order>()
 
     init {
-        // Mock sample completed order for initial test
         localOrderTable.add(
             Order(
                 orderID = "ORD_101",
@@ -36,6 +35,9 @@ class CustomerRepository {
         )
     }
 
+    /**
+     * Fetch customer record by email
+     */
     suspend fun fetchCustomerByEmail(email: String): User.Customer? = withContext(Dispatchers.IO) {
         try {
             val list = supabase.from("Customer").select {
@@ -50,6 +52,49 @@ class CustomerRepository {
         }
     }
 
+    /**
+     * Fetch Administrator record by emailAddress or adminName
+     */
+    suspend fun fetchAdminByEmailOrName(input: String): Administrator? = withContext(Dispatchers.IO) {
+        try {
+            val trimmedInput = input.trim()
+            val listByEmail = supabase.from("Admin").select {
+                filter {
+                    eq("emailAddress", trimmedInput)
+                }
+            }.decodeList<Administrator>()
+
+            if (listByEmail.isNotEmpty()) return@withContext listByEmail.first()
+
+            val listByName = supabase.from("Admin").select {
+                filter {
+                    eq("adminName", trimmedInput)
+                }
+            }.decodeList<Administrator>()
+
+            listByName.firstOrNull()
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    /**
+     * Unified user lookup: Tries searching Customer table first, then Admin table
+     */
+    suspend fun fetchUserByInput(input: String): User? = withContext(Dispatchers.IO) {
+        val customer: User? = fetchCustomerByEmail(input)
+        if (customer != null) return@withContext customer
+
+        val admin: User? = fetchAdminByEmailOrName(input)
+        if (admin != null) return@withContext admin
+
+        null
+    }
+
+    /**
+     * Fetch customer record by ID
+     */
     suspend fun fetchCustomerByID(id: Int): User.Customer? = withContext(Dispatchers.IO) {
         try {
             val list = supabase.from("Customer").select {
@@ -64,9 +109,11 @@ class CustomerRepository {
         }
     }
 
+    /**
+     * Insert new customer record
+     */
     suspend fun insertCustomerRecord(customer: User.Customer): Boolean = withContext(Dispatchers.IO) {
         try {
-            // Check if email already exists in Supabase
             if (fetchCustomerByEmail(customer.emailAddress) != null) {
                 return@withContext false
             }
@@ -78,6 +125,9 @@ class CustomerRepository {
         }
     }
 
+    /**
+     * Update customer record
+     */
     suspend fun updateCustomerRecord(updatedCustomer: User.Customer): Boolean = withContext(Dispatchers.IO) {
         try {
             supabase.from("Customer").update(
@@ -99,10 +149,16 @@ class CustomerRepository {
         }
     }
 
+    /**
+     * Fetch order from Order table where customerID matches
+     */
     fun fetchOrdersByCustomerID(customerID: String): List<Order> {
         return localOrderTable.filter { it.customerID == customerID }
     }
 
+    /**
+     * Check if customer has active orders (Pending, Preparing, On the way)
+     */
     fun hasActiveOrders(customerID: String): Boolean {
         val activeStatuses = setOf(
             OrderStatus.PENDING,
@@ -136,6 +192,9 @@ class CustomerRepository {
         }
     }
 
+    /**
+     * Delete customer record from Customer table
+     */
     suspend fun deleteCustomerRecord(customerID: Int): Boolean = withContext(Dispatchers.IO) {
         try {
             if (hasActiveOrders(customerID.toString())) {

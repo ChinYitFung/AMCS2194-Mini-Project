@@ -561,7 +561,11 @@ fun CheckOutScreen(
                             if (success) {
                                 Toast.makeText(context, "Payment successful! Order placed.", Toast.LENGTH_LONG).show()
                                 navController.navigate("History") {
-                                    popUpTo("CheckOutScreen") { inclusive = true }
+                                    popUpTo(navController.graph.startDestinationId) {
+                                        inclusive = false
+                                        saveState = false
+                                    }
+                                    launchSingleTop = true
                                 }
                             } else {
                                 Toast.makeText(context, "Payment failed. Please try again.", Toast.LENGTH_SHORT).show()

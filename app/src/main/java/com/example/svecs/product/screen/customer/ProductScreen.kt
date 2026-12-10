@@ -54,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.svecs.R
+import com.example.svecs.UserRole
+import com.example.svecs.navigation.LocalUserRole
 import com.example.svecs.category.logic.fetchCategory
 import com.example.svecs.category.model.Category
 import com.example.svecs.data.ChiliSauceA
@@ -248,6 +250,7 @@ fun ProductScreen(
             )
         },
         bottomBar = {
+            val userRole = LocalUserRole.current
             BottomAppBar(
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -257,28 +260,39 @@ fun ProductScreen(
                         .padding(16.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    Button(
-                        onClick = {
-                            buy = true  // Indicate that the user buys the product directly
-                            showBottomSheet = true
-                        },
-                        colors = ButtonDefaults.filledTonalButtonColors(),
-                        enabled = !isLoading && product?.quantity != 0    // Disable the button when the product's details are being fetched.
-                    ) {
-                        Text("Buy now")
-                    }
+                    if (userRole == UserRole.ADMIN) {
+                        Button(
+                            onClick = {
+                                navController.navigate("AdminAddEditProductScreen/$productId")
+                            },
+                            colors = ButtonDefaults.filledTonalButtonColors()
+                        ) {
+                            Text("Edit Product")
+                        }
+                    } else {
+                        Button(
+                            onClick = {
+                                buy = true  // Indicate that the user buys the product directly
+                                showBottomSheet = true
+                            },
+                            colors = ButtonDefaults.filledTonalButtonColors(),
+                            enabled = !isLoading && product?.quantity != 0    // Disable the button when the product's details are being fetched.
+                        ) {
+                            Text("Buy now")
+                        }
 
-                    Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
-                    Button(
-                        onClick = {
-                            buy = false
-                            showBottomSheet = true
-                        },
-                        // Disables the button if the product is unavailable
-                        enabled = !isLoading && product?.quantity != 0
-                    ) {
-                        Text(if(shoppingCart == null) "Add to cart" else "Change quantity")
+                        Button(
+                            onClick = {
+                                buy = false
+                                showBottomSheet = true
+                            },
+                            // Disables the button if the product is unavailable
+                            enabled = !isLoading && product?.quantity != 0
+                        ) {
+                            Text(if(shoppingCart == null) "Add to cart" else "Change quantity")
+                        }
                     }
                 }
             }

@@ -1,4 +1,4 @@
-package com.example.svecs.customerManagement.customerManagement.customerUI
+package com.example.svecs.auth
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -35,17 +36,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.svecs.customerManagement.customerUI.CustomerViewModel
 import com.example.svecs.ui.theme.ErrorRed
 import com.example.svecs.ui.theme.PrimaryBlue
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
 import com.example.svecs.ui.theme.SuccessGreen
 
+/**
+ * Shared Sign In Screen for both Customer and Administrator user authentication.
+ */
 @Composable
 fun SignInScreen(
     viewModel: CustomerViewModel = CustomerViewModel(),
@@ -55,6 +63,7 @@ fun SignInScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
+    val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
 
     Surface(
@@ -79,7 +88,7 @@ fun SignInScreen(
             )
 
             Text(
-                text = "Sign in to access your Customer Account",
+                text = "Sign in to access your Account",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 modifier = Modifier.padding(top = 4.dp, bottom = 28.dp)
@@ -96,18 +105,25 @@ fun SignInScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
-                        text = "Customer Sign In",
+                        text = "Sign In",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
 
-                    // Email Input
+                    // Email / Username Input
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
                         label = { Text("Email Address") },
                         leadingIcon = { Icon(Icons.Default.Email, contentDescription = "Email") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                        ),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
@@ -120,7 +136,21 @@ fun SignInScreen(
                         label = { Text("Password") },
                         leadingIcon = { Icon(Icons.Default.Lock, contentDescription = "Password") },
                         visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                focusManager.clearFocus()
+                                viewModel.signIn(
+                                    email = email,
+                                    password = password,
+                                    onSuccess = onSignInSuccess
+                                )
+                            }
+                        ),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
@@ -163,6 +193,7 @@ fun SignInScreen(
                     // Sign In Button
                     Button(
                         onClick = {
+                            focusManager.clearFocus()
                             viewModel.signIn(
                                 email = email,
                                 password = password,
