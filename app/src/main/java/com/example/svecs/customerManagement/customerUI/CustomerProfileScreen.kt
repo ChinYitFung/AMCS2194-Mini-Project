@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -90,8 +92,8 @@ fun CustomerProfileScreen(
                 editAddress = currentUser.customerAddress
             }
             is Administrator -> {
-                editName = currentUser.adminName
-                editPhone = currentUser.telephoneNumber
+                editName = currentUser.adminName ?: ""
+                editPhone = currentUser.telephoneNumber ?: ""
                 editAddress = ""
             }
             else -> {}
@@ -176,17 +178,18 @@ fun CustomerProfileScreen(
                                                 editAddress = currentUser.customerAddress
                                             }
                                             is Administrator -> {
-                                                editName = currentUser.adminName
-                                                editPhone = currentUser.telephoneNumber
+                                                editName = currentUser.adminName ?: ""
+                                                editPhone = currentUser.telephoneNumber ?: ""
                                                 editAddress = ""
                                             }
                                         }
                                         editPassword = ""
                                         isEditing = true
                                     },
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = RoundedCornerShape(8.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
-                                    Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.height(18.dp))
+                                    Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text("Edit")
                                 }
@@ -205,9 +208,9 @@ fun CustomerProfileScreen(
                                     ProfileItem(label = "Role", value = "Customer", icon = Icons.Default.Badge)
                                 }
                                 is Administrator -> {
-                                    ProfileItem(label = "Administrator Name", value = currentUser.adminName, icon = Icons.Default.Person)
-                                    ProfileItem(label = "Email", value = currentUser.emailAddress, icon = Icons.Default.Email)
-                                    ProfileItem(label = "Phone Number", value = currentUser.telephoneNumber, icon = Icons.Default.Phone)
+                                    ProfileItem(label = "Administrator Name", value = currentUser.adminName ?: "", icon = Icons.Default.Person)
+                                    ProfileItem(label = "Email", value = currentUser.emailAddress ?: "", icon = Icons.Default.Email)
+                                    ProfileItem(label = "Phone Number", value = currentUser.telephoneNumber ?: "", icon = Icons.Default.Phone)
                                     ProfileItem(label = "Role", value = "Administrator", icon = Icons.Default.Badge)
                                 }
                             }
@@ -247,7 +250,7 @@ fun CustomerProfileScreen(
 
                             val displayEmail = when (currentUser) {
                                 is User.Customer -> currentUser.emailAddress
-                                is Administrator -> currentUser.emailAddress
+                                is Administrator -> currentUser.emailAddress ?: ""
                                 else -> ""
                             }
 

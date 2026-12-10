@@ -82,7 +82,7 @@ class CustomerViewModel(
                 val hashedInputPassword = PasswordUtils.hashPassword(password)
                 val storedPassword = when (user) {
                     is User.Customer -> user.password
-                    is Administrator -> user.password
+                    is Administrator -> user.password ?: ""
                     else -> ""
                 }
 
@@ -218,12 +218,12 @@ class CustomerViewModel(
     ) {
         clearMessages()
 
-        val customer = currentCustomer ?: run {
-            errorMessage = "Customer profile not found"
+        val user = currentUser ?: run {
+            errorMessage = "User profile not found"
             return
         }
 
-        if (name.isBlank() || phoneNumber.isBlank() || address.isBlank()) {
+        if (name.isBlank() || phoneNumber.isBlank() || (user is User.Customer && address.isBlank())) {
             errorMessage = "Input invalid or incomplete"
             return
         }
@@ -231,25 +231,48 @@ class CustomerViewModel(
         val updatedPassword = if (!newPassword.isNullOrBlank()) {
             PasswordUtils.hashPassword(newPassword)
         } else {
-            customer.password
+            when (user) {
+                is User.Customer -> user.password
+                is Administrator -> user.password ?: ""
+                else -> ""
+            }
         }
 
-        val updatedCustomer = customer.copy(
-            customerName = name,
-            telephoneNumber = phoneNumber,
-            customerAddress = address,
-            password = updatedPassword
-        )
-
         viewModelScope.launch {
-            val updated = repository.updateCustomerRecord(updatedCustomer)
-            if (updated) {
-                currentCustomer = updatedCustomer
-                currentUser = updatedCustomer
-                successMessage = "Profile updated successful"
-                onSuccess()
-            } else {
-                errorMessage = "Failed to update profile"
+            when (user) {
+                is User.Customer -> {
+                    val updatedCustomer = user.copy(
+                        customerName = name,
+                        telephoneNumber = phoneNumber,
+                        customerAddress = address,
+                        password = updatedPassword
+                    )
+                    val updated = repository.updateCustomerRecord(updatedCustomer)
+                    if (updated) {
+                        currentCustomer = updatedCustomer
+                        currentUser = updatedCustomer
+                        successMessage = "Profile updated successful"
+                        onSuccess()
+                    } else {
+                        errorMessage = "Failed to update profile"
+                    }
+                }
+                is Administrator -> {
+                    val updatedAdmin = user.copy(
+                        adminName = name,
+                        telephoneNumber = phoneNumber,
+                        password = updatedPassword
+                    )
+                    val updated = com.example.svecs.adminManagement.repository.AdminRepository().updateAdminRecord(updatedAdmin)
+                    if (updated) {
+                        currentAdmin = updatedAdmin
+                        currentUser = updatedAdmin
+                        successMessage = "Administrator profile updated successfully"
+                        onSuccess()
+                    } else {
+                        errorMessage = "Failed to update administrator profile"
+                    }
+                }
             }
         }
     }
