@@ -110,7 +110,7 @@ fun AdminOrderDetailScreen(
     var errorTypeOrder : ErrorType? = remember {null}    // Just trigger error from here :P
     var exceptionOrder : Exception? = remember {null}   // To display an error message
     // For drop-down status
-    val orderStatusTextFieldState = rememberTextFieldState()
+    //val orderStatusTextFieldState = rememberTextFieldState()
     var expanded by remember {mutableStateOf(false)}
     var newOrderStatus = rememberSaveable { "" }
 
@@ -131,7 +131,7 @@ fun AdminOrderDetailScreen(
                     if(order != null) {
                         // Saves the current order status
                         newOrderStatus = order!!.orderStatus
-                        orderStatusTextFieldState.setTextAndPlaceCursorAtEnd(newOrderStatus)
+                        //orderStatusTextFieldState.setTextAndPlaceCursorAtEnd(newOrderStatus)
                         orderDetails = fetchOrderDetailsByOrderId(
                             supabaseUrl = supabaseUrl,
                             supabaseKey = supabaseKey,
@@ -322,7 +322,11 @@ fun AdminOrderDetailScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                                state = orderStatusTextFieldState,
+                                //state = orderStatusTextFieldState,
+                                value = newOrderStatus,
+                                onValueChange = {
+                                    newOrderStatus = it
+                                },
                                 readOnly = true, // To ensure only the items on the drop-down menu are selected
                                 label = { Text("Status") },
                                 trailingIcon = {
@@ -344,6 +348,7 @@ fun AdminOrderDetailScreen(
                                     },
                                     onClick = {
                                         newOrderStatus = "Pending"
+                                        expanded = false
                                     }
                                 )
                                 DropdownMenuItem(
@@ -352,6 +357,7 @@ fun AdminOrderDetailScreen(
                                     },
                                     onClick = {
                                         newOrderStatus = "Preparing"
+                                        expanded = false
                                     }
                                 )
                                 DropdownMenuItem(
@@ -360,6 +366,7 @@ fun AdminOrderDetailScreen(
                                     },
                                     onClick = {
                                         newOrderStatus = "On the way"
+                                        expanded = false
                                     }
                                 )
                                 DropdownMenuItem(
@@ -368,6 +375,7 @@ fun AdminOrderDetailScreen(
                                     },
                                     onClick = {
                                         newOrderStatus = "Completed"
+                                        expanded = false
                                     }
                                 )
                                 DropdownMenuItem(
@@ -376,6 +384,7 @@ fun AdminOrderDetailScreen(
                                     },
                                     onClick = {
                                         newOrderStatus = "Rejected"
+                                        expanded = false
                                     }
                                 )
                             }
