@@ -1,6 +1,8 @@
 package com.example.svecs.adminManagement.adminUI
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,10 +19,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.MonetizationOn
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.example.svecs.adminManagement.logic.exportReportToPdf
+import com.example.svecs.adminManagement.logic.generateReportBitmap
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -59,6 +69,7 @@ fun AdminDashboardScreen(
 ) {
     var showCreateAdminDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showPdfPreviewDialog by remember { mutableStateOf(false) }
     var adminToDeleteId by remember { mutableStateOf<Int?>(null) }
     var adminToDeleteName by remember { mutableStateOf("") }
 
@@ -67,6 +78,7 @@ fun AdminDashboardScreen(
     var newAdminPassword by remember { mutableStateOf("") }
 
     val scrollState = rememberScrollState()
+    val context = LocalContext.current
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -93,7 +105,7 @@ fun AdminDashboardScreen(
             ) {
                 MetricCard(
                     title = "Total Revenue",
-                    value = "$12,850.00",
+                    value = "RM 12,850.00",
                     icon = Icons.Default.MonetizationOn,
                     modifier = Modifier.weight(1f)
                 )
@@ -170,7 +182,19 @@ fun AdminDashboardScreen(
                         Text("Report ID: ${report.reportId}", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Text("Generated: ${report.generatedDate}", fontSize = 12.sp)
                         Text("Period: ${report.dateRange}", fontSize = 12.sp)
-                        Text("Revenue: $${report.totalRevenue}", fontSize = 13.sp, color = SuccessGreen, fontWeight = FontWeight.Bold)
+                        Text("Revenue: RM ${report.totalRevenue}", fontSize = 13.sp, color = SuccessGreen, fontWeight = FontWeight.Bold)
+
+                        Spacer(modifier = Modifier.height(4.dp))
+                        OutlinedButton(
+                            onClick = { showPdfPreviewDialog = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryBlue)
+                        ) {
+                            Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.height(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Export to PDF", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
                     } ?: Text(
                         text = "No report generated yet. Click 'Generate Report' above.",
                         style = MaterialTheme.typography.bodySmall,
@@ -328,6 +352,56 @@ fun AdminDashboardScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    // --- PDF PREVIEW DIALOG ---
+    if (showPdfPreviewDialog && viewModel.latestReport != null) {
+        val report = viewModel.latestReport!!
+        val previewBitmap = remember(report) { generateReportBitmap(report) }
+
+        AlertDialog(
+            onDismissRequest = { showPdfPreviewDialog = false },
+            title = { Text("PDF Preview") },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("Report Preview:", fontSize = 13.sp)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(280.dp)
+                            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(8.dp))
+                    ) {
+                        Image(
+                            bitmap = previewBitmap.asImageBitmap(),
+                            contentDescription = "PDF Preview",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        exportReportToPdf(context, report)
+                        showPdfPreviewDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
+                ) {
+                    Text("Confirm & Export")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPdfPreviewDialog = false }) {
                     Text("Cancel")
                 }
             }
