@@ -57,268 +57,239 @@ fun AppNavigationGraph(
             composable("Home") {
                 HomeScreen(navController)
             }
-        /*composable("Search") {
-            SearchScreen(navController)
-        }*/
-        composable("Cart") {
-            ShoppingCartScreen(navController, customerViewModel.currentCustomer?.customerId ?: 0)
-        }
-        composable(
-            /*route = "CheckOutScreen/{customerId}/{customerName}/{customerAddress}/{telephoneNum}/{emailAddress}",*/
-            route = "CheckOutScreen",
-            /*arguments = listOf(
-                navArgument("customerId") {
-                    type = NavType.IntType
-                }/*,
-                navArgument("customerName") {
-                    type = NavType.StringType
-                },
-                navArgument("customerAddress") {
-                    type = NavType.StringType
-                },
-                navArgument("telephoneNum") {
-                    type = NavType.StringType
-                },
-                navArgument("emailAddress") {
-                    type = NavType.StringType
-                }*/
-            )*/
-        ) {
-            /*    backStackEntry ->
-            // Gets the arguments
-            val args = backStackEntry.arguments*/
+            composable("Cart") {
+                ShoppingCartScreen(navController, customerViewModel.currentCustomer?.customerId ?: 0)
+            }
+            composable(
+                route = "CheckOutScreen",
+            ) {
+                CheckOutScreen(
+                    navController = navController,
+                    customerId = customerViewModel.currentCustomer?.customerId ?: 0
+                )
+            }
+            /*
+            * Note:
+            * - '/' means that the arguments must be passed and cannot be null
+            * - java.lang.IllegalArgumentException: integer does not allow nullable values
+            * */
+            composable(
+                route = "SearchResultScreen?searchCriteria={searchCriteria}&categoryId={categoryId}/{findPromotion}",
+                arguments = listOf(
+                    navArgument("searchCriteria") {
+                        type = NavType.StringType
+                        nullable = true
+                    },
+                    navArgument("categoryId") {
+                        defaultValue = 0
+                        type = NavType.IntType
+                    },
+                    navArgument("findPromotion") {
+                        type = NavType.BoolType
+                    }
+                )) { backStackEntry ->
+                // Gets the arguments
+                val args = backStackEntry.arguments
 
-            CheckOutScreen(
-                navController = navController,
-                customerId = customerViewModel.currentCustomer?.customerId ?: 0/*,
-                customerName = args?.getString("customerName") ?: "",
-                customerAddress = args?.getString("customerAddress") ?: "",
-                telephoneNum = args?.getString("telephoneNum") ?: "",
-                emailAddress = args?.getString("emailAddress") ?: ""*/
-            )
-        }
-        /*
-        * Note:
-        * - '/' means that the arguments must be passed and cannot be null
-        * - java.lang.IllegalArgumentException: integer does not allow nullable values
-        * */
-        composable(
-            route = "SearchResultScreen?searchCriteria={searchCriteria}&categoryId={categoryId}/{findPromotion}",
-            arguments = listOf(
-                navArgument("searchCriteria") {
-                    type = NavType.StringType
-                    nullable = true
-                },
-                navArgument("categoryId") {
-                    defaultValue = 0
-                    type = NavType.IntType
-                },
-                navArgument("findPromotion") {
-                    type = NavType.BoolType
-                }
-            )) { backStackEntry ->
-            // Gets the arguments
-            val args = backStackEntry.arguments
+                SearchResultScreen(
+                    navController = navController,
+                    searchCriteria = args?.getString("searchCriteria"),
+                    categoryId = args?.getInt("categoryId"),
+                    findPromotion = args?.getBoolean("findPromotion") ?: false
+                )
+            }
+            composable(
+                route = "ProductScreen/{productId}",
+                arguments = listOf(
+                    navArgument("productId") {
+                        type = NavType.IntType
+                    }/*,
+                    navArgument("customerId") {
+                        type = NavType.IntType
+                    }*/
+                )
+            ) {
+                    backStackEntry ->
+                // Gets the arguments
+                val args = backStackEntry.arguments
 
-            SearchResultScreen(
-                navController = navController,
-                searchCriteria = args?.getString("searchCriteria"),
-                categoryId = args?.getInt("categoryId"),
-                findPromotion = args?.getBoolean("findPromotion") ?: false
-            )
-        }
-        composable(
-            route = "ProductScreen/{productId}",
-            arguments = listOf(
-                navArgument("productId") {
-                    type = NavType.IntType
-                }/*,
-                navArgument("customerId") {
-                    type = NavType.IntType
-                }*/
-            )
-        ) {
-                backStackEntry ->
-            // Gets the arguments
-            val args = backStackEntry.arguments
+                ProductScreen(
+                    navController = navController,
+                    productId = args?.getInt("productId") ?: 0,
+                    customerId = customerViewModel.currentCustomer?.customerId ?: 0
+                )
+            }
+            composable(
+                route = "Orders"
+            ) {
+                OrdersScreen(
+                    navController = navController,
+                    customerId = customerViewModel.currentCustomer?.customerId ?: 0
+                )
+            }
+            composable(
+                route = "OrderDetailScreen/{orderId}",
+                arguments = listOf(
+                    navArgument("orderId") {
+                        type = NavType.IntType
+                    }
+                )
+            ) {
+                    backStackEntry ->
+                val args = backStackEntry.arguments
 
-            ProductScreen(
-                navController = navController,
-                productId = args?.getInt("productId") ?: 0,
-                customerId = customerViewModel.currentCustomer?.customerId ?: 0
-            )
-        }
-        composable(
-            route = "Orders"
-        ) {
-            OrdersScreen(
-                navController = navController,
-                customerId = customerViewModel.currentCustomer?.customerId ?: 0
-            )
-        }
-        composable(
-            route = "OrderDetailScreen/{orderId}",
-            arguments = listOf(
-                navArgument("orderId") {
-                    type = NavType.IntType
-                }
-            )
-        ) {
-                backStackEntry ->
-            val args = backStackEntry.arguments
+                OrderDetailScreen(
+                    navController = navController,
+                    orderId = args?.getInt("orderId") ?: 0
+                )
+            }
+            composable(route = "Profile") {
+                var authScreenState by remember { mutableIntStateOf(0) }
 
-            OrderDetailScreen(
-                navController = navController,
-                orderId = args?.getInt("orderId") ?: 0
-            )
-        }
-        composable(route = "Profile") {
-            var authScreenState by remember { mutableIntStateOf(0) }
-
-            Scaffold(
-                bottomBar = {
-                    AppBottomBar(navController = navController, selectedDestination = NavigationBarItem.PROFILE)
-                }
-            ) { innerPadding ->
-                Surface(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    if (!customerViewModel.isLoggedIn) {
-                        when (authScreenState) {
-                            0 -> SignInScreen(
+                Scaffold(
+                    bottomBar = {
+                        AppBottomBar(navController = navController, selectedDestination = NavigationBarItem.PROFILE)
+                    }
+                ) { innerPadding ->
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        if (!customerViewModel.isLoggedIn) {
+                            when (authScreenState) {
+                                0 -> SignInScreen(
+                                    viewModel = customerViewModel,
+                                    onSignInSuccess = {
+                                        // Logged in successfully -> Profile view renders automatically
+                                    },
+                                    onNavigateToRegister = {
+                                        customerViewModel.clearMessages()
+                                        authScreenState = 1
+                                    }
+                                )
+                                1 -> RegisterAccountScreen(
+                                    viewModel = customerViewModel,
+                                    onNavigateToLoginOrProfile = {
+                                        customerViewModel.clearMessages()
+                                        authScreenState = 0
+                                    }
+                                )
+                            }
+                        } else {
+                            CustomerProfileScreen(
                                 viewModel = customerViewModel,
-                                onSignInSuccess = {
-                                    // Logged in successfully -> Profile view renders automatically
-                                },
                                 onNavigateToRegister = {
-                                    customerViewModel.clearMessages()
                                     authScreenState = 1
-                                }
-                            )
-                            1 -> RegisterAccountScreen(
-                                viewModel = customerViewModel,
-                                onNavigateToLoginOrProfile = {
-                                    customerViewModel.clearMessages()
+                                },
+                                onNavigateToSignIn = {
                                     authScreenState = 0
                                 }
                             )
                         }
-                    } else {
-                        CustomerProfileScreen(
-                            viewModel = customerViewModel,
-                            onNavigateToRegister = {
-                                authScreenState = 1
-                            },
-                            onNavigateToSignIn = {
-                                authScreenState = 0
-                            }
-                        )
                     }
                 }
             }
-        }
 
-        composable(route = "History") {
-            val custId = customerViewModel.currentCustomer?.customerId ?: 0
-            PaymentHistory(
-                customerId = custId,
-                onNavigateToReceiptDetails = { receiptId ->
-                    navController.navigate("ReceiptDetails/$receiptId")
-                },
-                navController = navController
-            )
-        }
-        composable(
-            route = "ReceiptDetails/{receiptId}",
-            arguments = listOf(
-                navArgument("receiptId") {
-                    type = NavType.IntType
-                }
-            )
-        ) { backStackEntry ->
-            val args = backStackEntry.arguments
-            val receiptId = args?.getInt("receiptId") ?: 0
-            ReceiptDetails(
-                receiptId = receiptId,
-                userRole = LocalUserRole.current,
-                navController = navController
-            )
-        }
-        composable(route = "ReceiptDetails") {
-            ReceiptDetails(
-                receiptId = 0,
-                userRole = LocalUserRole.current,
-                navController = navController
-            )
-        }
+            composable(route = "History") {
+                val custId = customerViewModel.currentCustomer?.customerId ?: 0
+                PaymentHistory(
+                    customerId = custId,
+                    onNavigateToReceiptDetails = { receiptId ->
+                        navController.navigate("ReceiptDetails/$receiptId")
+                    },
+                    navController = navController
+                )
+            }
+            composable(
+                route = "ReceiptDetails/{receiptId}",
+                arguments = listOf(
+                    navArgument("receiptId") {
+                        type = NavType.IntType
+                    }
+                )
+            ) { backStackEntry ->
+                val args = backStackEntry.arguments
+                val receiptId = args?.getInt("receiptId") ?: 0
+                ReceiptDetails(
+                    receiptId = receiptId,
+                    userRole = LocalUserRole.current,
+                    navController = navController
+                )
+            }
+            composable(route = "ReceiptDetails") {
+                ReceiptDetails(
+                    receiptId = 0,
+                    userRole = LocalUserRole.current,
+                    navController = navController
+                )
+            }
 
-        composable(route = "Dashboard") {
-            Scaffold(
-                bottomBar = {
-                    AppBottomBar(
-                        navController = navController,
-                        selectedDestination = NavigationBarItem.DASHBOARD
-                    )
-                }
-            ) { innerPadding ->
-                Surface(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    AdminDashboardScreen()
+            composable(route = "Dashboard") {
+                Scaffold(
+                    bottomBar = {
+                        AppBottomBar(
+                            navController = navController,
+                            selectedDestination = NavigationBarItem.DASHBOARD
+                        )
+                    }
+                ) { innerPadding ->
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        AdminDashboardScreen()
+                    }
                 }
             }
-        }
 
-        composable(route = "AdminProductListScreen") {
-            AdminProductListScreen(navController = navController)
-        }
+            composable(route = "AdminProductListScreen") {
+                AdminProductListScreen(navController = navController)
+            }
 
-        composable(
-            route = "AdminAddEditProductScreen/{productId}",
-            arguments = listOf(
-                navArgument("productId") {
-                    type = NavType.IntType
-                    defaultValue = 0
-                }
-            )
-        ) { backStackEntry ->
-            val productId = backStackEntry.arguments?.getInt("productId") ?: 0
-            AdminAddEditProductScreen(
-                navController = navController,
-                productId = productId
-            )
-        }
+            composable(
+                route = "AdminAddEditProductScreen/{productId}",
+                arguments = listOf(
+                    navArgument("productId") {
+                        type = NavType.IntType
+                        defaultValue = 0
+                    }
+                )
+            ) { backStackEntry ->
+                val productId = backStackEntry.arguments?.getInt("productId") ?: 0
+                AdminAddEditProductScreen(
+                    navController = navController,
+                    productId = productId
+                )
+            }
 
-        composable(route = "AdminCategoryListScreen") {
-            AdminCategoryListScreen(navController = navController)
-        }
+            composable(route = "AdminCategoryListScreen") {
+                AdminCategoryListScreen(navController = navController)
+            }
 
-        composable(
-            route = "AdminAddEditCategoryScreen/{categoryId}",
-            arguments = listOf(
-                navArgument("categoryId") {
-                    type = NavType.IntType
-                    defaultValue = 0
-                }
-            )
-        ) { backStackEntry ->
-            val categoryId = backStackEntry.arguments?.getInt("categoryId") ?: 0
-            AdminAddEditCategoryScreen(
-                navController = navController,
-                categoryId = categoryId
-            )
-        }
+            composable(
+                route = "AdminAddEditCategoryScreen/{categoryId}",
+                arguments = listOf(
+                    navArgument("categoryId") {
+                        type = NavType.IntType
+                        defaultValue = 0
+                    }
+                )
+            ) { backStackEntry ->
+                val categoryId = backStackEntry.arguments?.getInt("categoryId") ?: 0
+                AdminAddEditCategoryScreen(
+                    navController = navController,
+                    categoryId = categoryId
+                )
+            }
 
-        composable(route = "Reviews") {
-            ProductReviewScreen(navController = navController)
+            composable(route = "Reviews") {
+                ProductReviewScreen(navController = navController)
+            }
         }
-      }
     }
 }
 
