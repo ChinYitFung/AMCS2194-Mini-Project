@@ -441,7 +441,6 @@ fun ProductScreen(
                                 }
                             )
                         }
-
                         ListItem(
                             modifier = Modifier
                                 .fillMaxWidth()

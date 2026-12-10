@@ -194,7 +194,7 @@ fun AdminOrdersScreen(
         bottomBar = {
             AppBottomBar(
                 navController = navController,
-                selectedDestination = NavigationBarItem.ORDERS  // TODO: Remember to edit this so it displays the navigation bar item that leads to this screen.
+                selectedDestination = NavigationBarItem.ADMINORDERSSCREEN  // TODO: Remember to edit this so it displays the navigation bar item that leads to this screen.
             )
         }
     ) {

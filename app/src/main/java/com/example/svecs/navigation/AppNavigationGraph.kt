@@ -33,6 +33,8 @@ import com.example.svecs.auth.SignInScreen
 import com.example.svecs.customerManagement.customerUI.CustomerProfileScreen
 import com.example.svecs.customerManagement.customerUI.CustomerViewModel
 import com.example.svecs.customerManagement.customerUI.RegisterAccountScreen
+import com.example.svecs.order.screen.admin.AdminOrderDetailScreen
+import com.example.svecs.order.screen.admin.AdminOrdersScreen
 import com.example.svecs.order.screen.customer.OrderDetailScreen
 import com.example.svecs.order.screen.customer.OrdersScreen
 import com.example.svecs.payment.ReceiptDetails
@@ -139,6 +141,29 @@ fun AppNavigationGraph(
                 val args = backStackEntry.arguments
 
                 OrderDetailScreen(
+                    navController = navController,
+                    orderId = args?.getInt("orderId") ?: 0
+                )
+            }
+            composable(
+                route = "AdminOrdersScreen"
+            ) {
+                AdminOrdersScreen(
+                    navController = navController
+                )
+            }
+            composable(
+                route = "AdminOrderDetailScreen/{orderId}",
+                arguments = listOf(
+                    navArgument("orderId") {
+                        type = NavType.IntType
+                    }
+                )
+            ) {
+                    backStackEntry ->
+                val args = backStackEntry.arguments
+
+                AdminOrderDetailScreen(
                     navController = navController,
                     orderId = args?.getInt("orderId") ?: 0
                 )
