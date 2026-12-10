@@ -5,7 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Receipt(
-    val receiptId: Int,
+    val receiptId: Int = 0,
+    val orderId: Int? = null,
     val subtotal: Double,
     val salesServiceTax: Double,
     val grandTotal: Double,

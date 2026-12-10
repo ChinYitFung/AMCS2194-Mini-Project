@@ -344,7 +344,7 @@ fun AdminAddEditProductScreen(
         bottomBar = {
             AppBottomBar(
                 navController = navController,
-                selectedDestination = NavigationBarItem.DASHBOARD
+                selectedDestination = NavigationBarItem.PRODUCTS
             )
         }
     ) { innerPadding ->
