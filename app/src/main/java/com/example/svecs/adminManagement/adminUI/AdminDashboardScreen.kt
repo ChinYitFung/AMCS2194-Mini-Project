@@ -58,6 +58,9 @@ fun AdminDashboardScreen(
     viewModel: AdminViewModel = viewModel()
 ) {
     var showCreateAdminDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var adminToDeleteId by remember { mutableStateOf<Int?>(null) }
+    var adminToDeleteName by remember { mutableStateOf("") }
 
     var newAdminName by remember { mutableStateOf("") }
     var newAdminUsername by remember { mutableStateOf("") }
@@ -142,10 +145,9 @@ fun AdminDashboardScreen(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
                             text = "Auto-Generated Reports",
@@ -154,6 +156,7 @@ fun AdminDashboardScreen(
                         )
                         Button(
                             onClick = { viewModel.generateReport() },
+                            modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
@@ -187,10 +190,9 @@ fun AdminDashboardScreen(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
                             text = "Administrator Accounts",
@@ -199,11 +201,12 @@ fun AdminDashboardScreen(
                         )
                         OutlinedButton(
                             onClick = { showCreateAdminDialog = true },
+                            modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.height(18.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Add Admin")
+                            Text("Add Administrator")
                         }
                     }
 
@@ -220,13 +223,17 @@ fun AdminDashboardScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column {
-                                    Text(text = admin.adminName, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text(text = admin.adminName ?: "", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                     Text(text = "@${admin.username}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                                 }
 
                                 // Delete Admin Button (Enforces: Cannot delete own account)
                                 OutlinedButton(
-                                    onClick = { viewModel.deleteAdminProfile(admin.adminId) },
+                                    onClick = {
+                                        adminToDeleteId = admin.adminId
+                                        adminToDeleteName = admin.adminName ?: "this admin"
+                                        showDeleteDialog = true
+                                    },
                                     shape = RoundedCornerShape(6.dp),
                                     colors = ButtonDefaults.outlinedButtonColors(contentColor = ErrorRed)
                                 ) {
@@ -259,7 +266,7 @@ fun AdminDashboardScreen(
                     OutlinedTextField(
                         value = newAdminUsername,
                         onValueChange = { newAdminUsername = it },
-                        label = { Text("Username") },
+                        label = { Text("Email / Username") },
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
@@ -293,6 +300,34 @@ fun AdminDashboardScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showCreateAdminDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    // --- DELETE ADMIN CONFIRMATION DIALOG ---
+    if (showDeleteDialog && adminToDeleteId != null) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Confirm Deletion") },
+            text = { Text("Are you sure you want to delete administrator '$adminToDeleteName'?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        adminToDeleteId?.let { id ->
+                            viewModel.deleteAdminProfile(id)
+                        }
+                        showDeleteDialog = false
+                        adminToDeleteId = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = ErrorRed)
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
                     Text("Cancel")
                 }
             }

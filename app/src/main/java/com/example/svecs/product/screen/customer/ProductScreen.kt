@@ -401,42 +401,47 @@ fun ProductScreen(
                             )
                         }
 
-                        Text(
-                            modifier = modifier,
-                            text = "Decide smarter",
-                            fontSize = MaterialTheme.typography.titleLarge.fontSize
-                        )
-                        ListItem(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(
-                                    enabled = true,
-                                    onClick = {
-                                        //navController.navigate("SearchResultScreen?searchCriteria=null&categoryId=${category.categoryId}/false")
-                                        // TODO: Put the screen for product comparison here.
+                        val userRole = LocalUserRole.current
+
+                        if (userRole != UserRole.ADMIN) {
+                            Text(
+                                modifier = modifier,
+                                text = "Decide smarter",
+                                fontSize = MaterialTheme.typography.titleLarge.fontSize
+                            )
+                            ListItem(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(
+                                        enabled = true,
+                                        onClick = {
+                                            //navController.navigate("SearchResultScreen?searchCriteria=null&categoryId=${category.categoryId}/false")
+                                            // TODO: Put the screen for product comparison here.
+                                        }
+                                    ),
+                                leadingContent = {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(shape = CircleShape)
+                                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Image(
+                                            painter = painterResource(R.drawable.outline_compare_arrows_24),
+                                            contentDescription = "Compare between products",
+                                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
+                                        )
                                     }
-                                ),
-                            leadingContent = {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(shape = CircleShape)
-                                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Image(
-                                        painter = painterResource(R.drawable.outline_compare_arrows_24),
-                                        contentDescription = "Compare between products",
-                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
+                                },
+                                content = {
+                                    Text(
+                                        text = "Compare between products"
                                     )
                                 }
-                            },
-                            content = {
-                                Text(
-                                    text = "Compare between products"
-                                )
-                            }
-                        )
+                            )
+                        }
+
                         ListItem(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -467,41 +472,44 @@ fun ProductScreen(
                                 )
                             }
                         )
-                        Text(
-                            modifier = modifier,
-                            text = "Help others decide",
-                            fontSize = MaterialTheme.typography.titleLarge.fontSize
-                        )
-                        ListItem(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(
-                                    enabled = true,
-                                    onClick = {
-                                        showDialog = true
+
+                        if (userRole != UserRole.ADMIN) {
+                            Text(
+                                modifier = modifier,
+                                text = "Help others decide",
+                                fontSize = MaterialTheme.typography.titleLarge.fontSize
+                            )
+                            ListItem(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(
+                                        enabled = true,
+                                        onClick = {
+                                            showDialog = true
+                                        }
+                                    ),
+                                leadingContent = {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(shape = CircleShape)
+                                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Image(
+                                            painter = painterResource(R.drawable.ic_launcher_write_review_foreground),
+                                            contentDescription = "Leave a review",
+                                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
+                                        )
                                     }
-                                ),
-                            leadingContent = {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(shape = CircleShape)
-                                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Image(
-                                        painter = painterResource(R.drawable.ic_launcher_write_review_foreground),
-                                        contentDescription = "Leave a review",
-                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
+                                },
+                                content = {
+                                    Text(
+                                        text = "Leave a review"
                                     )
                                 }
-                            },
-                            content = {
-                                Text(
-                                    text = "Leave a review"
-                                )
-                            }
-                        )
+                            )
+                        }
                         // The following bottom sheet will be displayed when the user is adding the product to the cart
                         // Put here to avoid other UI elements from recomposing
                         CartQuantityForm(
