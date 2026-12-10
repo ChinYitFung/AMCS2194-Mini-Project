@@ -29,6 +29,7 @@ fun AppBottomBar(
         listOf(
             NavigationBarItem.HOME,
             NavigationBarItem.PRODUCTS,
+            NavigationBarItem.ADMINORDERSSCREEN,
 //            NavigationBarItem.SEARCH,
             NavigationBarItem.PROFILE,
             NavigationBarItem.DASHBOARD
