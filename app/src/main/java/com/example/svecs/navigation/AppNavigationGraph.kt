@@ -225,12 +225,34 @@ fun AppNavigationGraph(
             val custId = customerViewModel.currentCustomer?.customerId ?: 0
             PaymentHistory(
                 customerId = custId,
-                onNavigateToReceiptDetails = { navController.navigate("ReceiptDetails") },
+                onNavigateToReceiptDetails = { receiptId ->
+                    navController.navigate("ReceiptDetails/$receiptId")
+                },
+                navController = navController
+            )
+        }
+        composable(
+            route = "ReceiptDetails/{receiptId}",
+            arguments = listOf(
+                navArgument("receiptId") {
+                    type = NavType.IntType
+                }
+            )
+        ) { backStackEntry ->
+            val args = backStackEntry.arguments
+            val receiptId = args?.getInt("receiptId") ?: 0
+            ReceiptDetails(
+                receiptId = receiptId,
+                userRole = LocalUserRole.current,
                 navController = navController
             )
         }
         composable(route = "ReceiptDetails") {
-            ReceiptDetails(userRole = UserRole.CUSTOMER, navController = navController)
+            ReceiptDetails(
+                receiptId = 0,
+                userRole = LocalUserRole.current,
+                navController = navController
+            )
         }
 
         composable(route = "Dashboard") {

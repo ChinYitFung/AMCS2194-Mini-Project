@@ -40,7 +40,7 @@ import com.example.svecs.payment.model.Receipt
 @Composable
 fun PaymentHistory(
     customerId: Int = 0,
-    onNavigateToReceiptDetails: () -> Unit,
+    onNavigateToReceiptDetails: (Int) -> Unit,
     navController : NavHostController
 ) {
     val supabaseUrl = stringResource(R.string.supabase_db_name)
@@ -83,7 +83,7 @@ fun PaymentHistory(
                 items(receipts) { receipt ->
                     Card(
                         onClick = {
-                            onNavigateToReceiptDetails()
+                            onNavigateToReceiptDetails(receipt.receiptId)
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -94,7 +94,7 @@ fun PaymentHistory(
                                 text = "Receipt #${receipt.receiptId}",
                                 style = MaterialTheme.typography.titleMedium
                             )
-                            Text(text = "Total: $${receipt.grandTotal}")
+                            Text(text = "Total: RM ${String.format(java.util.Locale.ENGLISH, "%.2f", receipt.grandTotal)}")
                             Text(text = "Status: ${receipt.paymentStatus}")
                             Text(text = "Date: ${receipt.paymentDateTime}")
                         }
