@@ -12,5 +12,5 @@ data class Receipt(
     val grandTotal: Double,
     val paymentDateTime: String,
     val paymentStatus: String,
-    val administratorRemarks: String? = null
+    val customerRemarks: String? = null
 )

@@ -1,5 +1,6 @@
 package com.example.svecs.payment
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -29,10 +31,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +44,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.launch
 import com.example.svecs.R
 import com.example.svecs.UserRole
 import com.example.svecs.navigation.AppBottomBar
@@ -59,6 +64,9 @@ fun ReceiptDetails(
     val supabaseUrl = stringResource(R.string.supabase_db_name)
     val supabaseKey = stringResource(R.string.supabase_db_key)
 
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
     var receipt by remember { mutableStateOf<Receipt?>(null) }
     var orderDetails by remember { mutableStateOf<List<OrderDetailItem>?>(null) }
     var isLoading by remember { mutableStateOf(true) }
@@ -71,7 +79,7 @@ fun ReceiptDetails(
             receipt?.orderId?.let { oId ->
                 orderDetails = fetchOrderDetailsByOrderId(supabaseUrl, supabaseKey, oId)
             }
-            remark = receipt?.administratorRemarks ?: ""
+            remark = receipt?.customerRemarks ?: ""
             isLoading = false
         } else {
             isLoading = false
@@ -189,26 +197,34 @@ fun ReceiptDetails(
                     modifier = Modifier.padding(vertical = 15.dp, horizontal = 15.dp)
                 ) {
                     Text(
-                        text = "Admin Remark",
+                        text = "Customer Remark",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    if (userRole == UserRole.ADMIN) {
-                        OutlinedTextField(
-                            value = remark,
-                            onValueChange = { remark = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("Enter Remark") },
-                            minLines = 3,
-                            maxLines = 8
-                        )
-                    } else {
-                        Text(
-                            text = if (remark.isNotBlank()) remark else "No remark yet",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    OutlinedTextField(
+                        value = remark,
+                        onValueChange = { remark = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("Enter remark...") },
+                        minLines = 3,
+                        maxLines = 6
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                val success = updateReceiptCustomerRemark(supabaseUrl, supabaseKey, receiptId, remark)
+                                if (success) {
+                                    Toast.makeText(context, "Remark saved successfully!", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    Toast.makeText(context, "Failed to save remark.", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        },
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text("Save Remark")
                     }
                 }
             }
