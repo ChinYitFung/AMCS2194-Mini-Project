@@ -231,6 +231,10 @@ fun AppNavigationGraph(
                                 },
                                 onNavigateToSignIn = {
                                     authScreenState = 0
+                                },
+                                onNavigateToReviews = {
+                                    val custId = customerViewModel.currentCustomer?.customerId ?: 0
+                                    navController.navigate("Reviews?customerId=$custId")
                                 }
                             )
                         }
@@ -332,6 +336,21 @@ fun AppNavigationGraph(
                 )
             }
 
+            composable(
+                route = "Reviews?customerId={customerId}",
+                arguments = listOf(
+                    navArgument("customerId") {
+                        type = NavType.IntType
+                        defaultValue = 0
+                    }
+                )
+            ) { backStackEntry ->
+                val custId = backStackEntry.arguments?.getInt("customerId") ?: 0
+                ProductReviewScreen(
+                    navController = navController,
+                    customerId = custId
+                )
+            }
             composable(route = "Reviews") {
                 ProductReviewScreen(navController = navController)
             }

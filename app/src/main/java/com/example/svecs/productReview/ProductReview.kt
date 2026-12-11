@@ -7,9 +7,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class ProductReview(
-    val starRating: Int,
-    val reviewDate: String,
-    val comment: String,
+    val starRating: Int = 0,
+    val reviewDate: String = "",
+    val comment: String = "",
 
     val customerId: Int? = null,
     val productId: Int? = null,
@@ -20,3 +20,4 @@ data class ProductReview(
     @SerialName("Product")
     val product: Product? = null
 )
+

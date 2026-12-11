@@ -79,24 +79,40 @@ fun PaymentHistory(
                 )
             }
         ) { innerPadding ->
-            LazyColumn(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                items(receipts) { receipt ->
-                    Card(
-                        onClick = {
-                            onNavigateToReceiptDetails(receipt.receiptId)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = "Receipt #${receipt.receiptId}",
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                            Text(text = "Total: RM ${String.format(java.util.Locale.ENGLISH, "%.2f", receipt.grandTotal)}")
-                            Text(text = "Status: ${receipt.paymentStatus}")
-                            Text(text = "Date: ${receipt.paymentDateTime.take(10)}")
+            if (receipts.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No payments yet",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                LazyColumn(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                    items(receipts) { receipt ->
+                        Card(
+                            onClick = {
+                                onNavigateToReceiptDetails(receipt.receiptId)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Text(
+                                    text = "Receipt",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                                )
+                                Text(text = "Total: RM ${String.format(java.util.Locale.ENGLISH, "%.2f", receipt.grandTotal)}")
+                                Text(text = "Status: ${receipt.paymentStatus}")
+                                Text(text = "Date: ${receipt.paymentDateTime.take(10)}")
+                            }
                         }
                     }
                 }
