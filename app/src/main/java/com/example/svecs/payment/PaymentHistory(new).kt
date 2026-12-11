@@ -96,7 +96,7 @@ fun PaymentHistory(
                             )
                             Text(text = "Total: RM ${String.format(java.util.Locale.ENGLISH, "%.2f", receipt.grandTotal)}")
                             Text(text = "Status: ${receipt.paymentStatus}")
-                            Text(text = "Date: ${receipt.paymentDateTime}")
+                            Text(text = "Date: ${receipt.paymentDateTime.take(10)}")
                         }
                     }
                 }

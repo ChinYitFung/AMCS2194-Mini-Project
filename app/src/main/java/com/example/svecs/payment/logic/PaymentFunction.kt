@@ -11,7 +11,6 @@ import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import java.time.LocalDateTime
 
 @Serializable
 private data class InsertOrderPayload(
@@ -93,13 +92,13 @@ suspend fun processPaymentAndCreateOrder(
             }
 
             // 3. Insert Receipt record into Supabase
-            val currentDateTime = LocalDateTime.now().toString()
+            val currentDate = java.time.LocalDate.now().toString()
             val receiptPayload = InsertReceiptPayload(
                 orderId = newOrderId,
                 subtotal = subtotal,
                 salesServiceTax = sst,
                 grandTotal = grandTotal,
-                paymentDateTime = currentDateTime,
+                paymentDateTime = currentDate,
                 paymentStatus = "Paid"
             )
             supabase.from("Receipt").insert(receiptPayload)

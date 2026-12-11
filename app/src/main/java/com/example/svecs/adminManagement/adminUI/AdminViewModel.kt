@@ -108,7 +108,7 @@ class AdminViewModel(
         val updatedPassword = if (!newPassword.isNullOrBlank()) {
             PasswordUtils.hashPassword(newPassword)
         } else {
-            admin.password
+            admin.password ?: ""
         }
 
         val updatedAdmin = admin.copy(
@@ -134,15 +134,15 @@ class AdminViewModel(
     fun deleteAdminProfile(targetAdminId: Int) {
         clearMessages()
 
-        val admin = currentAdmin ?: return
+        val currentAdminId = currentAdmin?.adminId ?: 0
 
-        if (targetAdminId == admin.adminId) {
+        if (targetAdminId == currentAdminId && currentAdminId != 0) {
             errorMessage = "Cannot delete own account"
             return
         }
 
         viewModelScope.launch {
-            val deleted = repository.deleteAdminRecord(targetAdminId, admin.adminId)
+            val deleted = repository.deleteAdminRecord(targetAdminId, currentAdminId)
             if (deleted) {
                 successMessage = "Administrator profile deleted successfully"
                 loadAdminList()
