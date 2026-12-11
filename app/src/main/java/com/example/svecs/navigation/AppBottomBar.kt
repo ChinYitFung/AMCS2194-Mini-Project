@@ -30,6 +30,7 @@ fun AppBottomBar(
             NavigationBarItem.HOME,
             NavigationBarItem.PRODUCTS,
             NavigationBarItem.ADMINORDERSSCREEN,
+            NavigationBarItem.ADMINCATEGORYLISTSCREEN,
 //            NavigationBarItem.SEARCH,
             NavigationBarItem.PROFILE,
             NavigationBarItem.DASHBOARD

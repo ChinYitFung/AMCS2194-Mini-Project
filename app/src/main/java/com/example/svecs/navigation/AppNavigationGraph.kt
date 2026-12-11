@@ -168,6 +168,27 @@ fun AppNavigationGraph(
                     orderId = args?.getInt("orderId") ?: 0
                 )
             }
+            composable("AdminCategoryListScreen") {
+                AdminCategoryListScreen(
+                    navController = navController
+                )
+            }
+            composable(
+                route = "AdminAddEditCategoryScreen/{categoryId}",
+                arguments = listOf(
+                    navArgument("categoryId") {
+                        type = NavType.IntType
+                    }
+                )
+            ) {
+                    backStackEntry ->
+                val args = backStackEntry.arguments
+
+                AdminAddEditCategoryScreen(
+                    navController = navController,
+                    categoryId = args?.getInt("categoryId") ?: 0
+                )
+            }
             composable(route = "Profile") {
                 var authScreenState by remember { mutableIntStateOf(0) }
 
