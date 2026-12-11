@@ -196,7 +196,7 @@ fun OrdersScreen(
         bottomBar = {
             AppBottomBar(
                 navController = navController,
-                selectedDestination = NavigationBarItem.ORDERS
+                selectedDestination = NavigationBarItem.ADMINORDERSSCREEN
             )
         }
     ) {
