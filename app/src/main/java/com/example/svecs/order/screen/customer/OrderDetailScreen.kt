@@ -59,6 +59,7 @@ import com.example.svecs.order.logic.fetchOrderByOrderId
 import com.example.svecs.order.model.Order
 import com.example.svecs.orderdetail.logic.OrderDetailItem
 import com.example.svecs.orderdetail.logic.fetchOrderDetailsByOrderId
+import com.example.svecs.payment.getReceiptByOrderId
 import com.example.svecs.promotion.model.Promotion
 import com.example.svecs.screen.common.EmptyListScreen
 import com.example.svecs.screen.common.LoadingScreen
@@ -331,7 +332,14 @@ fun OrderDetailScreen(
                                 .clickable(
                                     enabled = true,
                                     onClick = {
-                                        // TODO: Goes to the receipt screen
+                                        scope.launch {
+                                            val receipt = getReceiptByOrderId(supabaseUrl, supabaseKey, orderId)
+                                            if (receipt != null) {
+                                                navController.navigate("ReceiptDetails/${receipt.receiptId}")
+                                            } else {
+                                                Toast.makeText(context, "No receipt found for this order.", Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
                                     }
                                 ),
                             leadingContent = {

@@ -99,3 +99,33 @@ suspend fun getReceiptByReceiptId(
         }
     }
 }
+
+suspend fun getReceiptByOrderId(
+    supabaseUrl: String,
+    supabaseKey: String,
+    orderId: Int
+) : Receipt? {
+    if (orderId <= 0) return null
+
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            supabase.from("Receipt")
+                .select(columns = Columns.ALL) {
+                    filter {
+                        eq("orderId", orderId)
+                    }
+                }
+                .decodeSingleOrNull<Receipt>()
+        } catch (e: Exception) {
+            Log.e("SUPABASE_ERROR", "Failed to fetch receipt for order $orderId: ${e.message}", e)
+            null
+        }
+    }
+}
