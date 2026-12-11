@@ -409,37 +409,6 @@ fun ProductScreen(
                                 text = "Decide smarter",
                                 fontSize = MaterialTheme.typography.titleLarge.fontSize
                             )
-                            ListItem(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable(
-                                        enabled = true,
-                                        onClick = {
-                                            //navController.navigate("SearchResultScreen?searchCriteria=null&categoryId=${category.categoryId}/false")
-                                            // TODO: Put the screen for product comparison here.
-                                        }
-                                    ),
-                                leadingContent = {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .clip(shape = CircleShape)
-                                            .background(MaterialTheme.colorScheme.secondaryContainer),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Image(
-                                            painter = painterResource(R.drawable.outline_compare_arrows_24),
-                                            contentDescription = "Compare between products",
-                                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
-                                        )
-                                    }
-                                },
-                                content = {
-                                    Text(
-                                        text = "Compare between products"
-                                    )
-                                }
-                            )
                         }
                         ListItem(
                             modifier = Modifier
