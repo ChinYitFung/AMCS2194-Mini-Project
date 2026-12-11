@@ -304,7 +304,7 @@ fun RegisterAccountScreen(
             ) {
                 Text("Already have an account? ")
                 TextButton(onClick = onNavigateToLoginOrProfile) {
-                    Text("Go to Profile", fontWeight = FontWeight.Bold)
+                    Text("Sign In", fontWeight = FontWeight.Bold)
                 }
             }
         }
