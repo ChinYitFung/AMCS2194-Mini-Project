@@ -287,7 +287,7 @@ fun AppNavigationGraph(
                             .padding(innerPadding),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        AdminDashboardScreen()
+                        AdminDashboardScreen(navController = navController)
                     }
                 }
             }

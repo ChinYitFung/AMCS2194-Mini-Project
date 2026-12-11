@@ -29,7 +29,6 @@ fun AppBottomBar(
         listOf(
             NavigationBarItem.HOME,
             NavigationBarItem.PRODUCTS,
-            NavigationBarItem.ADMINORDERSSCREEN,
             NavigationBarItem.ADMINCATEGORYLISTSCREEN,
 //            NavigationBarItem.SEARCH,
             NavigationBarItem.PROFILE,
