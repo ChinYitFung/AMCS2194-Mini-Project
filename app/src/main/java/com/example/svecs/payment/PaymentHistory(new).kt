@@ -105,8 +105,9 @@ fun PaymentHistory(
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Text(
-                                    text = "Receipt #${receipt.receiptId}",
-                                    style = MaterialTheme.typography.titleMedium
+                                    text = "Receipt",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                                 )
                                 Text(text = "Total: RM ${String.format(java.util.Locale.ENGLISH, "%.2f", receipt.grandTotal)}")
                                 Text(text = "Status: ${receipt.paymentStatus}")

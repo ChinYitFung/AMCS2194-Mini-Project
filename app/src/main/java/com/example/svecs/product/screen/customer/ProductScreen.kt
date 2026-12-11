@@ -67,9 +67,13 @@ import com.example.svecs.product.exception.DuplicateDataException
 import com.example.svecs.product.logic.fetchProduct
 import com.example.svecs.product.logic.isProductOutOfStock
 import com.example.svecs.product.model.Product
+import com.example.svecs.productReview.EditReviewDialog
 import com.example.svecs.productReview.ProductReview
 import com.example.svecs.productReview.ProductReviewPopup
+import com.example.svecs.productReview.deleteProductReview
+import com.example.svecs.productReview.getProductReviewByCustomerAndProduct
 import com.example.svecs.productReview.submitProductReview
+import com.example.svecs.productReview.updateProductReview
 import com.example.svecs.productimage.logic.fetchProductImage
 import com.example.svecs.productimage.model.ProductImage
 import com.example.svecs.productimage.style.outOfStockColorFilter
@@ -121,8 +125,10 @@ fun ProductScreen(
 
     // For the modal bottom sheet state
     var showBottomSheet by remember {mutableStateOf(false)}
-    // For review popup state
+    // For review popup & edit review dialog state
     var showDialog by remember { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
+    var existingUserReview by remember { mutableStateOf<ProductReview?>(null) }
     // Declares and initialises necessary variables
     // Buying this product now?
     // Directly go the payment page
@@ -178,6 +184,12 @@ fun ProductScreen(
                             supabaseKey = supabaseKey,
                             productId = productId,
                             customerId = customerId
+                        )
+                        existingUserReview = getProductReviewByCustomerAndProduct(
+                            supabaseUrl = supabaseUrl,
+                            supabaseKey = supabaseKey,
+                            customerId = customerId,
+                            productId = productId
                         )
                     }
                 }
@@ -453,7 +465,11 @@ fun ProductScreen(
                                     .clickable(
                                         enabled = true,
                                         onClick = {
-                                            showDialog = true
+                                            if (existingUserReview != null) {
+                                                showEditDialog = true
+                                            } else {
+                                                showDialog = true
+                                            }
                                         }
                                     ),
                                 leadingContent = {
@@ -466,14 +482,14 @@ fun ProductScreen(
                                     ) {
                                         Image(
                                             painter = painterResource(R.drawable.ic_launcher_write_review_foreground),
-                                            contentDescription = "Leave a review",
+                                            contentDescription = if (existingUserReview != null) "Edit your review" else "Leave a review",
                                             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSecondaryContainer)
                                         )
                                     }
                                 },
                                 content = {
                                     Text(
-                                        text = "Leave a review"
+                                        text = if (existingUserReview != null) "Edit your review" else "Leave a review"
                                     )
                                 }
                             )
@@ -518,10 +534,53 @@ fun ProductScreen(
                                         )
                                         if (success) {
                                             Toast.makeText(context, "Review submitted successfully!", Toast.LENGTH_SHORT).show()
+                                            loadProduct()
                                         } else {
-                                            Toast.makeText(context, "Failed to submit review.", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "You have already submitted a review for this product.", Toast.LENGTH_SHORT).show()
                                         }
                                         showDialog = false
+                                    }
+                                }
+                            )
+                        }
+                        if (showEditDialog && existingUserReview != null) {
+                            EditReviewDialog(
+                                review = existingUserReview!!,
+                                onDismissRequest = { showEditDialog = false },
+                                onSave = { rating, comment ->
+                                    showEditDialog = false
+                                    scope.launch {
+                                        val success = updateProductReview(
+                                            supabaseUrl = supabaseUrl,
+                                            supabaseKey = supabaseKey,
+                                            customerId = customerId,
+                                            productId = productId,
+                                            starRating = rating,
+                                            comment = comment
+                                        )
+                                        if (success) {
+                                            Toast.makeText(context, "Review updated!", Toast.LENGTH_SHORT).show()
+                                            loadProduct()
+                                        } else {
+                                            Toast.makeText(context, "Failed to update review.", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                },
+                                onDelete = {
+                                    showEditDialog = false
+                                    scope.launch {
+                                        val success = deleteProductReview(
+                                            supabaseUrl = supabaseUrl,
+                                            supabaseKey = supabaseKey,
+                                            customerId = customerId,
+                                            productId = productId
+                                        )
+                                        if (success) {
+                                            Toast.makeText(context, "Review deleted!", Toast.LENGTH_SHORT).show()
+                                            loadProduct()
+                                        } else {
+                                            Toast.makeText(context, "Failed to delete review.", Toast.LENGTH_SHORT).show()
+                                        }
                                     }
                                 }
                             )
