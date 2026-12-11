@@ -105,25 +105,25 @@ fun AdminCategoryListScreen(
     var isLoading by remember { mutableStateOf(false) }
     var errorTypeCategories: ErrorType? by remember { mutableStateOf(null) }
     var exceptionCategories: Exception? by remember { mutableStateOf(null) }
-    var categoryToDelete: Category? by remember { mutableStateOf(null) }
+    var categoryIdToDelete: Int? by remember { mutableStateOf(null) }
 
     suspend fun loadCategories() {
         /*if (connected) {*/
-            isLoading = true
-            withContext(Dispatchers.Main) {
-                try {
-                    categories = fetchCategories(
-                        supabaseUrl = supabaseUrl,
-                        supabaseKey = supabaseKey
-                    )
-                    errorTypeCategories = null
-                    exceptionCategories = null
-                } catch (e: Exception) {
-                    exceptionCategories = e
-                    errorTypeCategories = ErrorType.SUPABASE_ERROR
-                }
+        isLoading = true
+        withContext(Dispatchers.Main) {
+            try {
+                categories = fetchCategories(
+                    supabaseUrl = supabaseUrl,
+                    supabaseKey = supabaseKey
+                )
+                errorTypeCategories = null
+                exceptionCategories = null
+            } catch (e: Exception) {
+                exceptionCategories = e
+                errorTypeCategories = ErrorType.SUPABASE_ERROR
             }
-            isLoading = false
+        }
+        isLoading = false
         /*} else {
             Toast.makeText(context, "But, you're offline...", Toast.LENGTH_SHORT).show()
         }*/
@@ -171,7 +171,7 @@ fun AdminCategoryListScreen(
         bottomBar = {
             AppBottomBar(
                 navController = navController,
-                selectedDestination = NavigationBarItem.PRODUCTS
+                selectedDestination = NavigationBarItem.ADMINCATEGORYLISTSCREEN
             )
         },
         floatingActionButton = {
@@ -228,7 +228,7 @@ fun AdminCategoryListScreen(
                                     navController.navigate("AdminAddEditCategoryScreen/${category.categoryId}")
                                 },
                                 onDeleteClick = {
-                                    categoryToDelete = category
+                                    categoryIdToDelete = category.categoryId
                                 }
                             )
                         }
@@ -238,25 +238,24 @@ fun AdminCategoryListScreen(
         }
 
         // Delete Confirmation Dialog
-        categoryToDelete?.let { category ->
+        if(categoryIdToDelete != null)
             AlertDialog(
-                onDismissRequest = { categoryToDelete = null },
+                onDismissRequest = { categoryIdToDelete = null },
                 title = { Text("Delete Category") },
-                text = { Text("Are you sure you want to delete category '${category.categoryName}'?") },
+                text = { Text("Are you sure you want to delete the category?") },
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            val targetId = category.categoryId
-                            categoryToDelete = null
                             scope.launch {
                                 try {
                                     val success = deleteCategory(
                                         supabaseUrl = supabaseUrl,
                                         supabaseKey = supabaseKey,
-                                        categoryId = targetId
+                                        categoryId = categoryIdToDelete!!
                                     )
                                     if (success) {
                                         Toast.makeText(context, "Category deleted successfully", Toast.LENGTH_SHORT).show()
+                                        categoryIdToDelete = null   // reset
                                         onRetry()
                                     }
                                 } catch (e: Exception) {
@@ -269,12 +268,11 @@ fun AdminCategoryListScreen(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { categoryToDelete = null }) {
+                    TextButton(onClick = { categoryIdToDelete = null }) {
                         Text("Cancel")
                     }
                 }
             )
-        }
     }
 }
 
