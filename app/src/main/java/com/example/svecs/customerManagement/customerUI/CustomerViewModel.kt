@@ -188,7 +188,6 @@ class CustomerViewModel(
                 emailAddress = email,
                 telephoneNumber = phoneNumber,
                 customerAddress = address,
-                username = email.substringBefore("@"),
                 password = hashedPassword,
                 role = UserRole.CUSTOMER
             )

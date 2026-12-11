@@ -26,10 +26,12 @@ abstract class User {
         @SerialName("customerAddress") val customerAddress: String = "",
         @SerialName("telephoneNumber") val telephoneNumber: String = "",
         @SerialName("emailAddress") val emailAddress: String = "",
-        @SerialName("username") override val username: String = "",
         @SerialName("password") val password: String = "",
         @Transient override val role: UserRole = UserRole.CUSTOMER
-    ) : User()
+    ) : User() {
+        override val username: String
+            get() = emailAddress.substringBefore("@")
+    }
 }
 
 data class Order(
