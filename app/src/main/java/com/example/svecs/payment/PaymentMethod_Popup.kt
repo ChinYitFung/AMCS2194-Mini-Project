@@ -1,5 +1,6 @@
 package com.example.svecs.payment
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -272,37 +274,12 @@ fun EWalletPaymentForm(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // --- QR CODE IMAGE PLACEHOLDER ---
-            // Note: You can replace the Box below with an Image composable containing your QR code drawable:
-            // Image(painter = painterResource(R.drawable.your_qr_code), contentDescription = "QR Code", modifier = Modifier.size(200.dp))
-            Box(
-                modifier = Modifier
-                    .size(200.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White)
-                    .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.padding(16.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.outline_info_24),
-                        contentDescription = "QR Code Placeholder",
-                        modifier = Modifier.size(48.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "QR CODE PLACEHOLDER\n(Replace with your QR image)",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.Gray,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
+            Image(
+                painter = painterResource(R.drawable.my_qr_code),
+                contentDescription = "QR Code",
+                modifier = Modifier.size(200.dp ),
+                alignment = Alignment.Center
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -335,4 +312,10 @@ fun EWalletPaymentForm(
 @Composable
 fun PaymentMethodPopup_Preview() {
     PaymentMethodPopup_Card(onDismissRequest = {}, onConfirmation = {})
+}
+
+@Preview
+@Composable
+fun EWalletPaymentForm_Preview() {
+    EWalletPaymentForm(onBack = {}, onConfirmation = {})
 }
