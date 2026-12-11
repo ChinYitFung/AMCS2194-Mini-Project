@@ -53,11 +53,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
 import com.example.svecs.ui.theme.ErrorRed
 import com.example.svecs.ui.theme.PrimaryBlue
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
@@ -65,6 +67,7 @@ import com.example.svecs.ui.theme.SuccessGreen
 
 @Composable
 fun AdminDashboardScreen(
+    navController: NavHostController,
     viewModel: AdminViewModel = viewModel()
 ) {
     var showCreateAdminDialog by remember { mutableStateOf(false) }
@@ -200,6 +203,35 @@ fun AdminDashboardScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
+                }
+            }
+
+            // --- SECTION: MANAGE ORDERS ---
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Customer Orders Management",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    OutlinedButton(
+                        onClick = { navController.navigate("AdminOrdersScreen") },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryBlue)
+                    ) {
+                        Icon(Icons.Default.ShoppingBag, contentDescription = null, modifier = Modifier.height(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("View & Manage Orders", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
 
@@ -438,6 +470,6 @@ fun MetricCard(
 @Composable
 fun AdminDashboardScreenPreview() {
     SingleVendorECommerceSystemTheme {
-        AdminDashboardScreen()
+        AdminDashboardScreen(navController = rememberNavController())
     }
 }
