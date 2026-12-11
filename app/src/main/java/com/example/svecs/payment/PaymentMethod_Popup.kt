@@ -160,6 +160,16 @@ fun CreditCardPaymentForm(
     var expiryDate by remember { mutableStateOf("") }
     var cvv by remember { mutableStateOf("") }
 
+    // Track whether the user has attempted to submit
+    var showErrors by remember { mutableStateOf(false) }
+
+    // Validation checks (using isBlank() catches spaces-only input too)
+    val isNameValid = cardName.isNotBlank()
+    val isNumberValid = cardNumber.isNotBlank()
+    val isExpiryValid = expiryDate.isNotBlank()
+    val isCvvValid = cvv.isNotBlank()
+    val isFormValid = isNameValid && isNumberValid && isExpiryValid && isCvvValid
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -188,6 +198,12 @@ fun CreditCardPaymentForm(
                 onValueChange = { cardName = it },
                 label = { Text("Cardholder Name") },
                 placeholder = { Text("e.g. John Doe") },
+                isError = showErrors && !isNameValid,
+                supportingText = {
+                    if (showErrors && !isNameValid) {
+                        Text("Name is required")
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -199,6 +215,12 @@ fun CreditCardPaymentForm(
                 onValueChange = { cardNumber = it },
                 label = { Text("Card Number") },
                 placeholder = { Text("1234 5678 9012 3456") },
+                isError = showErrors && !isNumberValid,
+                supportingText = {
+                    if (showErrors && !isNumberValid) {
+                        Text("Card number is required")
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -214,6 +236,12 @@ fun CreditCardPaymentForm(
                     onValueChange = { expiryDate = it },
                     label = { Text("Expiry Date") },
                     placeholder = { Text("MM/YY") },
+                    isError = showErrors && !isExpiryValid,
+                    supportingText = {
+                        if (showErrors && !isExpiryValid) {
+                            Text("Required")
+                        }
+                    },
                     modifier = Modifier.weight(1f),
                     singleLine = true
                 )
@@ -222,6 +250,12 @@ fun CreditCardPaymentForm(
                     onValueChange = { cvv = it },
                     label = { Text("CVV") },
                     placeholder = { Text("123") },
+                    isError = showErrors && !isCvvValid,
+                    supportingText = {
+                        if (showErrors && !isCvvValid) {
+                            Text("Required")
+                        }
+                    },
                     modifier = Modifier.weight(1f),
                     singleLine = true
                 )
@@ -237,7 +271,15 @@ fun CreditCardPaymentForm(
                 TextButton(onClick = onBack) {
                     Text("Back")
                 }
-                Button(onClick = onConfirmation) {
+                Button(
+                    onClick = {
+                        if (isFormValid) {
+                            onConfirmation()
+                        } else {
+                            showErrors = true
+                        }
+                    }
+                ) {
                     Text("Pay Now")
                 }
             }
