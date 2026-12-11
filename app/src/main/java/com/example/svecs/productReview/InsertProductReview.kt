@@ -31,6 +31,23 @@ suspend fun submitProductReview(
 
     return withContext(Dispatchers.IO) {
         try {
+            val cId = review.customerId ?: 0
+            val pId = review.productId ?: 0
+            if (cId > 0 && pId > 0) {
+                val existing = supabase.from("ProductReview")
+                    .select {
+                        filter {
+                            eq("customerId", cId)
+                            eq("productId", pId)
+                        }
+                    }
+                    .decodeList<ProductReview>()
+                if (existing.isNotEmpty()) {
+                    Log.w("SUPABASE_WARN", "Customer $cId has already submitted a review for product $pId.")
+                    return@withContext false
+                }
+            }
+
             val payload = ProductReviewInsertPayload(
                 starRating = review.starRating,
                 reviewDate = review.reviewDate,

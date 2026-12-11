@@ -26,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +67,7 @@ fun ReceiptDetails(
     val supabaseKey = stringResource(R.string.supabase_db_key)
 
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
 
     var receipt by remember { mutableStateOf<Receipt?>(null) }
@@ -93,7 +96,7 @@ fun ReceiptDetails(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.primary
                 ),
-                title = { Text(if (receiptId > 0) "Receipt Details #$receiptId" else "Receipt Details") },
+                title = { Text("Receipt Details") },
                 navigationIcon = {
                     IconButton(
                         onClick = { navController.popBackStack() }
@@ -110,20 +113,29 @@ fun ReceiptDetails(
             )
         }
     ) { innerPadding ->
-        if (isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
+        PullToRefreshBox(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            isRefreshing = isLoading,
+            onRefresh = {
+                scope.launch {
+                    if (!preview && receiptId > 0) {
+                        isLoading = true
+                        receipt = getReceiptByReceiptId(supabaseUrl, supabaseKey, receiptId)
+                        receipt?.orderId?.let { oId ->
+                            orderDetails = fetchOrderDetailsByOrderId(supabaseUrl, supabaseKey, oId)
+                        }
+                        remark = receipt?.customerRemarks ?: ""
+                        isLoading = false
+                    }
+                }
             }
-        } else {
+        ) {
             val r = receipt
             Column(
                 modifier = Modifier
-                    .padding(innerPadding)
+                    .fillMaxSize()
                     .verticalScroll(rememberScrollState())
             ) {
                 Text(
@@ -136,7 +148,6 @@ fun ReceiptDetails(
                 HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
 
                 val detailsList = listOf(
-                    "Receipt ID" to (r?.receiptId?.toString() ?: "N/A"),
                     "Subtotal" to if (r != null) "RM ${String.format(java.util.Locale.ENGLISH, "%.2f", r.subtotal)}" else "N/A",
                     "SST (6%)" to if (r != null) "RM ${String.format(java.util.Locale.ENGLISH, "%.2f", r.salesServiceTax)}" else "N/A",
                     "Payment Status" to (r?.paymentStatus ?: "N/A"),
@@ -213,6 +224,7 @@ fun ReceiptDetails(
                     Spacer(modifier = Modifier.height(8.dp))
                     Button(
                         onClick = {
+                            focusManager.clearFocus()
                             scope.launch {
                                 val success = updateReceiptCustomerRemark(supabaseUrl, supabaseKey, receiptId, remark)
                                 if (success) {
