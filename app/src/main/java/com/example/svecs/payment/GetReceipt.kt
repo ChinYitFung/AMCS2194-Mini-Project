@@ -129,3 +129,36 @@ suspend fun getReceiptByOrderId(
         }
     }
 }
+
+suspend fun updateReceiptCustomerRemark(
+    supabaseUrl: String,
+    supabaseKey: String,
+    receiptId: Int,
+    remark: String
+): Boolean {
+    if (receiptId <= 0) return false
+
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            supabase.from("Receipt")
+                .update({
+                    set("customerRemarks", remark)
+                }) {
+                    filter {
+                        eq("receiptId", receiptId)
+                    }
+                }
+            true
+        } catch (e: Exception) {
+            Log.e("SUPABASE_ERROR", "Failed to update remark for receipt $receiptId: ${e.message}", e)
+            false
+        }
+    }
+}
