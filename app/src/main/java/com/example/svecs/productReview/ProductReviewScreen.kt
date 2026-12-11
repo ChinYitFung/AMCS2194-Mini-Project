@@ -44,7 +44,8 @@ import com.example.svecs.R
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductReviewScreen(
-    navController: NavHostController
+    navController: NavHostController,
+    customerId: Int = 0
 ) {
     val supabaseUrl = stringResource(R.string.supabase_db_name)
     val supabaseKey = stringResource(R.string.supabase_db_key)
@@ -52,8 +53,12 @@ fun ProductReviewScreen(
     var productReviews by remember { mutableStateOf<List<ProductReview>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
 
-    LaunchedEffect(Unit) {
-        productReviews = getProductReviews(supabaseUrl, supabaseKey)
+    LaunchedEffect(customerId) {
+        productReviews = if (customerId > 0) {
+            getProductReviewsByCustomerId(supabaseUrl, supabaseKey, customerId)
+        } else {
+            getProductReviews(supabaseUrl, supabaseKey)
+        }
         isLoading = false
     }
 
@@ -67,7 +72,7 @@ fun ProductReviewScreen(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Product Reviews", fontWeight = FontWeight.Bold) },
+                    title = { Text(if (customerId > 0) "My Review History" else "Product Reviews", fontWeight = FontWeight.Bold) },
                     navigationIcon = {
                         IconButton(
                             onClick = { navController.popBackStack() }

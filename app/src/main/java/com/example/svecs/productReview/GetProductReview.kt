@@ -31,3 +31,33 @@ suspend fun getProductReviews(
         }
     }
 }
+
+suspend fun getProductReviewsByCustomerId(
+    supabaseUrl: String,
+    supabaseKey: String,
+    customerId: Int
+) : List<ProductReview> {
+    if (customerId <= 0) return emptyList()
+
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            supabase.from("ProductReview")
+                .select(columns = Columns.raw(""", Customer(), Product(*)""")) {
+                    filter {
+                        eq("customerId", customerId)
+                    }
+                }
+                .decodeList<ProductReview>()
+        } catch (e: Exception) {
+            Log.e("SUPABASE_ERROR", "Failed to fetch reviews for customer $customerId: ${e.message}", e)
+            emptyList()
+        }
+    }
+}
