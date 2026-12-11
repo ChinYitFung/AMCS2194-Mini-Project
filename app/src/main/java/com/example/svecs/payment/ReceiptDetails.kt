@@ -132,7 +132,7 @@ fun ReceiptDetails(
                     "Subtotal" to if (r != null) "RM ${String.format(java.util.Locale.ENGLISH, "%.2f", r.subtotal)}" else "N/A",
                     "SST (6%)" to if (r != null) "RM ${String.format(java.util.Locale.ENGLISH, "%.2f", r.salesServiceTax)}" else "N/A",
                     "Payment Status" to (r?.paymentStatus ?: "N/A"),
-                    "Payment Date/Time" to (r?.paymentDateTime ?: "N/A")
+                    "Payment Date" to (r?.paymentDateTime?.take(10) ?: "N/A")
                 )
 
                 detailsList.forEach { (label, value) ->

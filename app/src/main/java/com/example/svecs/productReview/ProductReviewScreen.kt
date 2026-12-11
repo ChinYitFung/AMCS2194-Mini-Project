@@ -109,7 +109,7 @@ fun ProductReviewList(reviews: List<ProductReview>, modifier: Modifier = Modifie
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = review.reviewDate,
+                            text = review.reviewDate.take(10),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
