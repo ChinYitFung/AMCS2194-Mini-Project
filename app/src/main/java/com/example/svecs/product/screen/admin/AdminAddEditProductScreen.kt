@@ -114,7 +114,7 @@ fun AdminAddEditProductScreen(
     var quantityText by remember { mutableStateOf(if (preview) ChiliSauceA.product.quantity.toString() else "") }
     var priceText by remember { mutableStateOf(if (preview) ChiliSauceA.product.price.toString() else "") }
     var productDescription by remember { mutableStateOf(if (preview) ChiliSauceA.product.productDescription ?: "" else "") }
-    var discountPercentageText by remember { mutableStateOf(if (preview && ChiliSauceA.promotion != null) ChiliSauceA.promotion.discountPercentage.toString() else "") }
+    var discountPercentageText by remember { mutableStateOf(if (preview && ChiliSauceA.promotion != null) (ChiliSauceA.promotion.discountPercentage * 100).toString() else "") }
     var startDateText by remember { mutableStateOf(if (preview && ChiliSauceA.promotion != null) ChiliSauceA.promotion.startDate.toString() else "") }
     var endDateText by remember { mutableStateOf(if (preview && ChiliSauceA.promotion != null) ChiliSauceA.promotion.endDate.toString() else "") }
 
@@ -179,7 +179,7 @@ fun AdminAddEditProductScreen(
                         selectedCategory = productDetail.category
                         imageBytes = productDetail.productImage?.imageBytes
                         if (productDetail.promotion != null) {
-                            discountPercentageText = productDetail.promotion.discountPercentage.toString()
+                            discountPercentageText = (productDetail.promotion.discountPercentage * 100).toString()
                             startDateText = productDetail.promotion.startDate.toString()
                             endDateText = productDetail.promotion.endDate.toString()
                         }
@@ -377,7 +377,7 @@ fun AdminAddEditProductScreen(
                                         selectedCategory = detail.category
                                         imageBytes = detail.productImage?.imageBytes
                                         if (detail.promotion != null) {
-                                            discountPercentageText = detail.promotion.discountPercentage.toString()
+                                            discountPercentageText = (detail.promotion.discountPercentage * 100).toString()
                                             startDateText = detail.promotion.startDate.toString()
                                             endDateText = detail.promotion.endDate.toString()
                                         }
@@ -685,7 +685,7 @@ fun AdminAddEditProductScreen(
                                                 quantity = quantityText.toInt(),
                                                 price = priceText.toDouble(),
                                                 imageBytes = imageBytes,
-                                                discountPercentage = discount,
+                                                discountPercentage = discount?.div(100),
                                                 startDate = startDate,
                                                 endDate = endDate
                                             )
@@ -734,7 +734,7 @@ fun AdminAddEditProductScreen(
                                                     quantity = quantityText.toInt(),
                                                     price = priceText.toDouble(),
                                                     imageBytes = imageBytes,
-                                                    discountPercentage = discount,
+                                                    discountPercentage = discount?.div(100),
                                                     startDate = startDate,
                                                     endDate = endDate
                                                 )
