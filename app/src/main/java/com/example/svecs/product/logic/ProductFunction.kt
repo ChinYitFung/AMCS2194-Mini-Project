@@ -297,13 +297,14 @@ suspend fun addProduct(
 
             // Handle Promotion
             if (discountPercentage != null && discountPercentage > 0 && startDate != null && endDate != null) {
-                val promotionPayload = mapOf(
-                    "productId" to newProductId,
-                    "discountPercentage" to discountPercentage,
-                    "startDate" to startDate.toString(),
-                    "endDate" to endDate.toString()
+                supabase.from("Promotion").insert(
+                    FormPromotion(
+                        productId = newProductId,
+                        discountPercentage = discountPercentage,
+                        startDate = startDate,
+                        endDate = endDate
+                    )
                 )
-                supabase.from("Promotion").insert(promotionPayload)
             }
             true
         } catch (e: Exception) {
