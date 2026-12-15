@@ -4,6 +4,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,6 +67,7 @@ import com.example.svecs.order.logic.displayTelephoneNum
 import com.example.svecs.order.logic.isOrderValid
 import com.example.svecs.payment.PaymentMethodPopup
 import com.example.svecs.payment.logic.processPaymentAndCreateOrder
+import com.example.svecs.product.logic.isProductOutOfStock
 import com.example.svecs.screen.common.EmptyListScreen
 import com.example.svecs.screen.common.LoadingScreen
 import com.example.svecs.shoppingcart.logic.DeliveryDetail
@@ -115,6 +117,9 @@ fun CheckOutScreen(
     val modifier = Modifier
         .fillMaxSize()
         .padding(8.dp)
+    var fetchedShoppingCarts : List<ShoppingCartItem>? = remember {
+        if(preview) JohnDoe.shoppingCartItems else null
+    }
     var shoppingCarts : List<ShoppingCartItem>? = remember {
         if(preview) JohnDoe.shoppingCartItems else null
     }
@@ -166,11 +171,30 @@ fun CheckOutScreen(
                     exceptionCustomerDetail = e
                 }
                 try {
-                    shoppingCarts = fetchShoppingCarts(
+                    fetchedShoppingCarts = fetchShoppingCarts(
                         supabaseUrl = supabaseUrl,
                         supabaseKey = supabaseKey,
                         customerId = if(preview) 1 else customerId
                     )
+                    fetchedShoppingCarts?.let {fetchedShoppingCarts ->
+                        // Converts to mutable list
+                        val mutableShoppingCarts = fetchedShoppingCarts.toMutableList()
+                        // Gets the iterator of the shopping carts list
+                        val mutableShoppingCartsIterator = mutableShoppingCarts.listIterator()
+                        // Excludes out out-of-stock items
+                        while(mutableShoppingCartsIterator.hasNext()) {
+                            // Records the current shopping cart item
+                            val mutableShoppingCartsItem = mutableShoppingCartsIterator.next()
+                            // Removes the shopping cart item if the product is empty
+                            if(isProductOutOfStock(mutableShoppingCartsItem.product.quantity)) {
+                                // Log
+                                Log.e("OUT OF STOCK", "Product ${mutableShoppingCartsItem.product.productName} is out of stock, so it is removed.")
+                                mutableShoppingCartsIterator.remove()
+                            }
+                        }
+                        // Converts the modified shopping cart list back to fixed list
+                        shoppingCarts = mutableShoppingCarts.toList()
+                    }
                     // Sets all the variables that are related to the errors, to null.
                     // Clears all the errors if an attempt is successful
                     errorType_shoppingCarts = null
