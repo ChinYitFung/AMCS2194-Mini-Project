@@ -1,6 +1,7 @@
 package com.example.svecs.adminManagement.logic
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -8,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import android.os.Environment
 import android.widget.Toast
+import androidx.core.content.FileProvider
 import com.example.svecs.adminManagement.model.SummaryReport
 import java.io.File
 import java.io.FileOutputStream
@@ -41,10 +43,28 @@ fun exportReportToPdf(context: Context, report: SummaryReport) {
         pdfDocument.writeTo(fos)
         pdfDocument.close()
         fos.close()
-        Toast.makeText(context, "PDF saved to Documents/${file.name}", Toast.LENGTH_LONG).show()
+
+        // Generate FileProvider Uri for sharing
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            file
+        )
+
+        // Create Android ShareSheet Intent
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/pdf"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+
+        val chooser = Intent.createChooser(shareIntent, "Share Summary Report PDF")
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(chooser)
+
     } catch (e: Exception) {
         e.printStackTrace()
-        Toast.makeText(context, "Failed to export PDF: ${e.message}", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, "Failed to export & share PDF: ${e.message}", Toast.LENGTH_LONG).show()
         pdfDocument.close()
     }
 }

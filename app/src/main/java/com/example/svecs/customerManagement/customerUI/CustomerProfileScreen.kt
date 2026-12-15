@@ -101,7 +101,11 @@ fun CustomerProfileScreen(
             is User.Customer -> {
                 val orders = fetchOrdersByCustomerId(supabaseUrl, supabaseKey, currentUser.customerId)
                 val activeStatuses = listOf("Processing", "Pending", "Preparing", "On the way")
-                val hasActive = orders?.any { activeStatuses.contains(it.orderStatus) } == true || viewModel.repository.hasActiveOrders(currentUser.customerId.toString())
+                val hasRealActive = orders?.any { activeStatuses.contains(it.orderStatus) } == true
+                if (!hasRealActive) {
+                    viewModel.repository.clearActiveOrders(currentUser.customerId.toString())
+                }
+                val hasActive = hasRealActive || viewModel.repository.hasActiveOrders(currentUser.customerId.toString())
                 simulateActiveOrder = hasActive
                 viewModel.toggleMockActiveOrder(hasActive)
             }
