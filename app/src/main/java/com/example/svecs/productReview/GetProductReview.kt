@@ -61,6 +61,36 @@ suspend fun getProductReviewsByCustomerId(
     }
 }
 
+suspend fun getProductReviewsByProductId(
+    supabaseUrl: String,
+    supabaseKey: String,
+    productId: Int
+) : List<ProductReview> {
+    if (productId <= 0) return emptyList()
+
+    val supabase = createSupabaseClient(
+        supabaseUrl = supabaseUrl,
+        supabaseKey = supabaseKey
+    ) {
+        install(Postgrest)
+    }
+
+    return withContext(Dispatchers.IO) {
+        try {
+            supabase.from("ProductReview")
+                .select(columns = Columns.raw("*, Customer(*), Product(*)")) {
+                    filter {
+                        eq("productId", productId)
+                    }
+                }
+                .decodeList<ProductReview>()
+        } catch (e: Exception) {
+            Log.e("SUPABASE_ERROR", "Failed to fetch reviews for product $productId: ${e.message}", e)
+            emptyList()
+        }
+    }
+}
+
 suspend fun getProductReviewByCustomerAndProduct(
     supabaseUrl: String,
     supabaseKey: String,

@@ -337,22 +337,25 @@ fun AppNavigationGraph(
             }
 
             composable(
-                route = "Reviews?customerId={customerId}",
+                route = "Reviews?productId={productId}&customerId={customerId}",
                 arguments = listOf(
+                    navArgument("productId") {
+                        type = NavType.IntType
+                        defaultValue = 0
+                    },
                     navArgument("customerId") {
                         type = NavType.IntType
                         defaultValue = 0
                     }
                 )
             ) { backStackEntry ->
+                val prodId = backStackEntry.arguments?.getInt("productId") ?: 0
                 val custId = backStackEntry.arguments?.getInt("customerId") ?: 0
                 ProductReviewScreen(
                     navController = navController,
+                    productId = prodId,
                     customerId = custId
                 )
-            }
-            composable(route = "Reviews") {
-                ProductReviewScreen(navController = navController)
             }
         }
     }

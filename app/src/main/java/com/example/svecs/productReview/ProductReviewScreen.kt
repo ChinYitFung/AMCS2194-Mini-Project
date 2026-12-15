@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ProductReviewScreen(
     navController: NavHostController,
+    productId: Int = 0,
     customerId: Int = 0
 ) {
     val supabaseUrl = stringResource(R.string.supabase_db_name)
@@ -71,16 +72,16 @@ fun ProductReviewScreen(
     fun reloadReviews() {
         scope.launch {
             isLoading = true
-            productReviews = if (customerId > 0) {
-                getProductReviewsByCustomerId(supabaseUrl, supabaseKey, customerId)
-            } else {
-                getProductReviews(supabaseUrl, supabaseKey)
+            productReviews = when {
+                productId > 0 -> getProductReviewsByProductId(supabaseUrl, supabaseKey, productId)
+                customerId > 0 -> getProductReviewsByCustomerId(supabaseUrl, supabaseKey, customerId)
+                else -> getProductReviews(supabaseUrl, supabaseKey)
             }
             isLoading = false
         }
     }
 
-    LaunchedEffect(customerId) {
+    LaunchedEffect(productId, customerId) {
         reloadReviews()
     }
 
@@ -95,7 +96,16 @@ fun ProductReviewScreen(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(if (customerId > 0) "My Review History" else "Product Reviews", fontWeight = FontWeight.Bold) },
+                    title = {
+                        Text(
+                            text = when {
+                                customerId > 0 -> "My Review History"
+                                productId > 0 -> "Product Reviews"
+                                else -> "Product Reviews"
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
+                    },
                     navigationIcon = {
                         IconButton(
                             onClick = { navController.popBackStack() }
