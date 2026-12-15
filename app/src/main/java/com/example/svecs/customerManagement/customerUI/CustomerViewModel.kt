@@ -1,5 +1,6 @@
 package com.example.svecs.customerManagement.customerUI
 
+import android.content.Context
 import android.util.Patterns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +12,7 @@ import com.example.svecs.adminManagement.model.Administrator
 import com.example.svecs.customerManagement.model.OrderStatus
 import com.example.svecs.customerManagement.model.User
 import com.example.svecs.customerManagement.repository.CustomerRepository
+import com.example.svecs.order.logic.fetchOrdersByCustomerId
 import com.example.svecs.util.PasswordUtils
 import kotlinx.coroutines.launch
 
@@ -66,6 +68,8 @@ class CustomerViewModel(
     fun signIn(
         email: String,
         password: String,
+        keepMeSignedIn: Boolean,
+        context: Context,
         onSuccess: () -> Unit
     ) {
         clearMessages()
@@ -94,6 +98,14 @@ class CustomerViewModel(
                     }
                     isLoggedIn = true
                     successMessage = "Signed in successfully"
+
+                    val prefs = context.getSharedPreferences("svecs_auth", Context.MODE_PRIVATE)
+                    if (keepMeSignedIn) {
+                        prefs.edit().putString("logged_in_email", email).apply()
+                    } else {
+                        prefs.edit().remove("logged_in_email").apply()
+                    }
+
                     onSuccess()
                 } else {
                     errorMessage = "Invalid email or password"
@@ -107,12 +119,32 @@ class CustomerViewModel(
     /**
      * Sign Out logic
      */
-    fun signOut() {
+    fun signOut(context: Context) {
         currentUser = null
         currentCustomer = null
         currentAdmin = null
         isLoggedIn = false
+        val prefs = context.getSharedPreferences("svecs_auth", Context.MODE_PRIVATE)
+        prefs.edit().remove("logged_in_email").apply()
         clearMessages()
+    }
+
+    fun checkPersistentLogin(context: Context) {
+        val prefs = context.getSharedPreferences("svecs_auth", Context.MODE_PRIVATE)
+        val savedEmail = prefs.getString("logged_in_email", null)
+        if (!savedEmail.isNullOrBlank() && !isLoggedIn) {
+            viewModelScope.launch {
+                val user = repository.fetchUserByInput(savedEmail)
+                if (user != null) {
+                    currentUser = user
+                    when (user) {
+                        is User.Customer -> currentCustomer = user
+                        is Administrator -> currentAdmin = user
+                    }
+                    isLoggedIn = true
+                }
+            }
+        }
     }
 
     /**
@@ -140,12 +172,15 @@ class CustomerViewModel(
             emailError = "Email is required"
             hasError = true
         } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            emailError = "Invalid email format"
+            emailError = "Invalid email format (e.g., name@gmail.com)"
             hasError = true
         }
 
         if (phoneNumber.isBlank()) {
             phoneError = "Phone number is required"
+            hasError = true
+        } else if (phoneNumber.contains(".")) {
+            phoneError = "Phone number invalid format"
             hasError = true
         }
 
@@ -156,6 +191,9 @@ class CustomerViewModel(
 
         if (password.isBlank()) {
             passwordError = "Password is required"
+            hasError = true
+        } else if (password.length < 6) {
+            passwordError = "Password must be at least 6 characters"
             hasError = true
         }
 
@@ -279,17 +317,29 @@ class CustomerViewModel(
     /**
      * Request Delete Account (Enforces: Cannot delete if customer has active orders)
      */
-    fun requestDeleteAccount() {
+    fun requestDeleteAccount(supabaseUrl: String, supabaseKey: String) {
         clearMessages()
 
         val customer = currentCustomer ?: return
 
-        if (repository.hasActiveOrders(customer.customerId.toString())) {
-            errorMessage = "Account cannot be deleted (active orders in Pending, Preparing, or On the way)"
-            return
-        }
+        viewModelScope.launch {
+            val orders = fetchOrdersByCustomerId(supabaseUrl, supabaseKey, customer.customerId)
+            val activeStatuses = listOf("Processing", "Pending", "Preparing", "On the way")
+            
+            val hasRealActive = orders?.any { activeStatuses.contains(it.orderStatus) } == true
+            if (!hasRealActive) {
+                repository.clearActiveOrders(customer.customerId.toString())
+            }
 
-        showDeleteConfirmationDialog = true
+            val hasActive = hasRealActive || repository.hasActiveOrders(customer.customerId.toString())
+
+            if (hasActive) {
+                errorMessage = "Account cannot be deleted (active orders in Processing, Pending, Preparing, or On the way)"
+                return@launch
+            }
+
+            showDeleteConfirmationDialog = true
+        }
     }
 
     /**
@@ -323,6 +373,66 @@ class CustomerViewModel(
             repository.addSampleActiveOrder(customer.customerId.toString(), OrderStatus.PENDING)
         } else {
             repository.clearActiveOrders(customer.customerId.toString())
+        }
+    }
+
+    fun resetPassword(
+        email: String,
+        phone: String,
+        newPassword: String,
+        onResult: (Boolean, String) -> Unit
+    ) {
+        clearMessages()
+        if (email.isBlank() || phone.isBlank() || newPassword.isBlank()) {
+            onResult(false, "Please fill in all fields")
+            return
+        }
+        if (newPassword.length < 6) {
+            onResult(false, "Password must be at least 6 characters")
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                val customer = repository.fetchCustomerByEmail(email.trim())
+                if (customer != null) {
+                    if (customer.telephoneNumber.trim() != phone.trim()) {
+                        onResult(false, "Email and phone number do not match")
+                        return@launch
+                    }
+                    val hashedPassword = PasswordUtils.hashPassword(newPassword)
+                    val updatedCustomer = customer.copy(password = hashedPassword)
+                    val updated = repository.updateCustomerRecord(updatedCustomer)
+                    if (updated) {
+                        onResult(true, "Password reset successfully")
+                    } else {
+                        onResult(false, "Failed to update password")
+                    }
+                    return@launch
+                }
+
+                val admin = repository.fetchAdminByEmailOrName(email.trim())
+                if (admin != null) {
+                    if ((admin.telephoneNumber ?: "").trim() != phone.trim()) {
+                        onResult(false, "Email and phone number do not match")
+                        return@launch
+                    }
+                    val hashedPassword = PasswordUtils.hashPassword(newPassword)
+                    val updatedAdmin = admin.copy(password = hashedPassword)
+                    val updated = com.example.svecs.adminManagement.repository.AdminRepository().updateAdminRecord(updatedAdmin)
+                    if (updated) {
+                        onResult(true, "Password reset successfully")
+                    } else {
+                        onResult(false, "Failed to update password")
+                    }
+                    return@launch
+                }
+
+                onResult(false, "Account not found with this email")
+            } catch (e: Exception) {
+                e.printStackTrace()
+                onResult(false, "Error: ${e.message}")
+            }
         }
     }
 }
