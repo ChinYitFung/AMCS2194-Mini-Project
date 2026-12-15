@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.svecs.auth.SignInScreen
 import com.example.svecs.customerManagement.customerUI.CustomerViewModel
@@ -40,6 +42,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainAppScreen() {
     val customerViewModel: CustomerViewModel = viewModel()
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        customerViewModel.checkPersistentLogin(context)
+    }
 
     // Screen state when not logged in: 0 = SignIn, 1 = Register
     var authScreenState by remember { mutableIntStateOf(0) }

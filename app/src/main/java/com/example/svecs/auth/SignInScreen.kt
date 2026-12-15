@@ -18,7 +18,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -36,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -62,9 +65,16 @@ fun SignInScreen(
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var showForgotPasswordDialog by remember { mutableStateOf(false) }
+    var forgotEmail by remember { mutableStateOf("") }
+    var forgotPhone by remember { mutableStateOf("") }
+    var forgotPassword by remember { mutableStateOf("") }
+    var forgotMessage by remember { mutableStateOf<String?>(null) }
+    var forgotSuccess by remember { mutableStateOf(false) }
 
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
+    val context = LocalContext.current
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -147,6 +157,8 @@ fun SignInScreen(
                                 viewModel.signIn(
                                     email = email,
                                     password = password,
+                                    keepMeSignedIn = true,
+                                    context = context,
                                     onSuccess = onSignInSuccess
                                 )
                             }
@@ -155,6 +167,22 @@ fun SignInScreen(
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = PrimaryBlue)
                     )
+
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.CenterEnd
+                    ) {
+                        TextButton(onClick = {
+                            forgotEmail = email
+                            forgotPhone = ""
+                            forgotPassword = ""
+                            forgotMessage = null
+                            forgotSuccess = false
+                            showForgotPasswordDialog = true
+                        }) {
+                            Text("Forgot Password?", fontSize = 13.sp)
+                        }
+                    }
 
                     // Error Banner
                     viewModel.errorMessage?.let { msg ->
@@ -197,6 +225,8 @@ fun SignInScreen(
                             viewModel.signIn(
                                 email = email,
                                 password = password,
+                                keepMeSignedIn = true,
+                                context = context,
                                 onSuccess = onSignInSuccess
                             )
                         },
@@ -227,6 +257,76 @@ fun SignInScreen(
                 }
             }
         }
+    }
+
+    if (showForgotPasswordDialog) {
+        AlertDialog(
+            onDismissRequest = { showForgotPasswordDialog = false },
+            title = { Text("Reset Password") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Enter your registered Email and Phone Number to verify your identity.",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                    )
+                    OutlinedTextField(
+                        value = forgotEmail,
+                        onValueChange = { forgotEmail = it },
+                        label = { Text("Registered Email") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = forgotPhone,
+                        onValueChange = { forgotPhone = it },
+                        label = { Text("Phone Number") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = forgotPassword,
+                        onValueChange = { forgotPassword = it.replace(" ", "") },
+                        label = { Text("New Password (min 6 chars)") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    forgotMessage?.let { msg ->
+                        Text(
+                            text = if (forgotSuccess) "✓ $msg" else "⚠️ $msg",
+                            color = if (forgotSuccess) SuccessGreen else ErrorRed,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.resetPassword(
+                            email = forgotEmail,
+                            phone = forgotPhone,
+                            newPassword = forgotPassword,
+                            onResult = { success, msg ->
+                                forgotSuccess = success
+                                forgotMessage = msg
+                            }
+                        )
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
+                ) {
+                    Text("Reset Password")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showForgotPasswordDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 
