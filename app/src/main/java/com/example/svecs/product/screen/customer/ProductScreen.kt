@@ -428,7 +428,7 @@ fun ProductScreen(
                                 .clickable(
                                     enabled = true,
                                     onClick = {
-                                        navController.navigate("Reviews")
+                                        navController.navigate("Reviews?productId=$productId")
                                     }
                                 ),
                             leadingContent = {
