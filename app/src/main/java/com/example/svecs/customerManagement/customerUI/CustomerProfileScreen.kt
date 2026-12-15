@@ -46,19 +46,24 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import com.example.svecs.R
 import com.example.svecs.adminManagement.model.Administrator
 import com.example.svecs.customerManagement.model.User
+import com.example.svecs.order.logic.fetchOrdersByCustomerId
 import com.example.svecs.ui.theme.ErrorRed
 import com.example.svecs.ui.theme.PrimaryBlue
 import com.example.svecs.ui.theme.SingleVendorECommerceSystemTheme
@@ -86,18 +91,19 @@ fun CustomerProfileScreen(
     var simulateActiveOrder by remember { mutableStateOf(false) }
 
     val scrollState = rememberScrollState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val supabaseUrl = stringResource(R.string.supabase_db_name)
+    val supabaseKey = stringResource(R.string.supabase_db_key)
 
-    LaunchedEffect(currentUser) {
+    LaunchedEffect(Unit) {
         when (currentUser) {
             is User.Customer -> {
-                editName = currentUser.customerName
-                editPhone = currentUser.telephoneNumber
-                editAddress = currentUser.customerAddress
-            }
-            is Administrator -> {
-                editName = currentUser.adminName ?: ""
-                editPhone = currentUser.telephoneNumber ?: ""
-                editAddress = ""
+                val orders = fetchOrdersByCustomerId(supabaseUrl, supabaseKey, currentUser.customerId)
+                val activeStatuses = listOf("Processing", "Pending", "Preparing", "On the way")
+                val hasActive = orders?.any { activeStatuses.contains(it.orderStatus) } == true || viewModel.repository.hasActiveOrders(currentUser.customerId.toString())
+                simulateActiveOrder = hasActive
+                viewModel.toggleMockActiveOrder(hasActive)
             }
             else -> {}
         }
@@ -222,7 +228,7 @@ fun CustomerProfileScreen(
 
                             OutlinedButton(
                                 onClick = {
-                                    viewModel.signOut()
+                                    viewModel.signOut(context)
                                     onNavigateToSignIn()
                                 },
                                 modifier = Modifier
@@ -426,7 +432,7 @@ fun CustomerProfileScreen(
                             )
 
                             Text(
-                                text = "Notice: Account cannot be deleted if you have active orders in Pending, Preparing, or On the way.",
+                                text = "Notice: Account cannot be deleted if you have active orders in Processing, Pending, Preparing, or On the way.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                             )
@@ -440,21 +446,23 @@ fun CustomerProfileScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Simulate active order (Pending):",
+                                    text = "Has active orders (Pending/Preparing):",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Medium
                                 )
                                 Switch(
                                     checked = simulateActiveOrder,
-                                    onCheckedChange = {
-                                        simulateActiveOrder = it
-                                        viewModel.toggleMockActiveOrder(it)
-                                    }
+                                    enabled = false,
+                                    onCheckedChange = {}
                                 )
                             }
 
                             Button(
-                                onClick = { viewModel.requestDeleteAccount() },
+                                onClick = {
+                                    scope.launch {
+                                        viewModel.requestDeleteAccount(supabaseUrl, supabaseKey)
+                                    }
+                                },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(46.dp),
