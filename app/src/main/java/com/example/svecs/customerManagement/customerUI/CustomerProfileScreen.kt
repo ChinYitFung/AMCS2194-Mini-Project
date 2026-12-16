@@ -39,6 +39,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -450,14 +451,17 @@ fun CustomerProfileScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Has active orders (Pending/Preparing):",
+                                    text = "Has active orders",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Medium
                                 )
                                 Switch(
                                     checked = simulateActiveOrder,
-                                    enabled = false,
-                                    onCheckedChange = {}
+                                    onCheckedChange = {},
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = PrimaryBlue,
+                                        checkedTrackColor = PrimaryBlue.copy(alpha = 0.5f)
+                                    )
                                 )
                             }
 
