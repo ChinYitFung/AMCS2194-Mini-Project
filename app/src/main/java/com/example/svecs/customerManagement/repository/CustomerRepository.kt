@@ -211,4 +211,22 @@ class CustomerRepository {
             false
         }
     }
+
+    suspend fun updateCustomerPasswordByEmail(email: String, newHashedPassword: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            supabase.from("Customer").update(
+                mapOf(
+                    "password" to newHashedPassword
+                )
+            ) {
+                filter {
+                    eq("emailAddress", email.trim())
+                }
+            }
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
 }

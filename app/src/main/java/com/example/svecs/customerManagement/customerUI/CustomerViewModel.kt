@@ -182,6 +182,9 @@ class CustomerViewModel(
         } else if (phoneNumber.contains(".")) {
             phoneError = "Phone number invalid format"
             hasError = true
+        } else if (phoneNumber.length < 10 || phoneNumber.length > 12) {
+            phoneError = "Phone number must be between 10 and 12 digits"
+            hasError = true
         }
 
         if (address.isBlank()) {
@@ -401,8 +404,7 @@ class CustomerViewModel(
                         return@launch
                     }
                     val hashedPassword = PasswordUtils.hashPassword(newPassword)
-                    val updatedCustomer = customer.copy(password = hashedPassword)
-                    val updated = repository.updateCustomerRecord(updatedCustomer)
+                    val updated = repository.updateCustomerPasswordByEmail(email.trim(), hashedPassword)
                     if (updated) {
                         onResult(true, "Password reset successfully")
                     } else {
@@ -418,8 +420,7 @@ class CustomerViewModel(
                         return@launch
                     }
                     val hashedPassword = PasswordUtils.hashPassword(newPassword)
-                    val updatedAdmin = admin.copy(password = hashedPassword)
-                    val updated = com.example.svecs.adminManagement.repository.AdminRepository().updateAdminRecord(updatedAdmin)
+                    val updated = com.example.svecs.adminManagement.repository.AdminRepository().updateAdminPasswordByEmail(email.trim(), hashedPassword)
                     if (updated) {
                         onResult(true, "Password reset successfully")
                     } else {
