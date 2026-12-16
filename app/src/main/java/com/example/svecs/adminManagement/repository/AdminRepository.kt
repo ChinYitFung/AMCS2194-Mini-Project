@@ -111,4 +111,22 @@ class AdminRepository {
     }
 
     fun getReportHistory(): List<SummaryReport> = reportList
+
+    suspend fun updateAdminPasswordByEmail(email: String, newHashedPassword: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            supabase.from("Admin").update(
+                mapOf(
+                    "password" to newHashedPassword
+                )
+            ) {
+                filter {
+                    eq("emailAddress", email.trim())
+                }
+            }
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
 }
