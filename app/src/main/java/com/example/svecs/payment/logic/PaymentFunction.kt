@@ -103,7 +103,31 @@ suspend fun processPaymentAndCreateOrder(
             )
             supabase.from("Receipt").insert(receiptPayload)
 
-            // 4. Delete items from customer's shopping cart
+            // 4. Reduce product stock for each ordered item
+            shoppingCarts.forEach { item ->
+                try {
+                    val fetchedProduct = com.example.svecs.product.logic.fetchProduct(
+                        supabaseUrl = supabaseUrl,
+                        supabaseKey = supabaseKey,
+                        productId = item.productId
+                    )
+                    val currentStock = fetchedProduct?.quantity ?: item.product.quantity
+                    val newStock = (currentStock - item.quantity).coerceAtLeast(0)
+
+                    supabase.from("Product").update({
+                        set("quantity", newStock)
+                    }) {
+                        filter {
+                            eq("productId", item.productId)
+                        }
+                    }
+                    Log.d("STOCK_UPDATE", "Product #${item.productId} stock updated: $currentStock -> $newStock")
+                } catch (e: Exception) {
+                    Log.e("STOCK_UPDATE_ERROR", "Failed to update product stock for productId #${item.productId}: ${e.message}", e)
+                }
+            }
+
+            // 5. Delete items from customer's shopping cart
             shoppingCarts.forEach { item ->
                 deleteShoppingCart(
                     supabaseUrl = supabaseUrl,
