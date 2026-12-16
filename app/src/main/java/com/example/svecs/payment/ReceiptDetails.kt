@@ -51,9 +51,13 @@ import com.example.svecs.R
 import com.example.svecs.UserRole
 import com.example.svecs.navigation.AppBottomBar
 import com.example.svecs.navigation.NavigationBarItem
+import com.example.svecs.order.logic.calculateTotalPrice
 import com.example.svecs.orderdetail.logic.OrderDetailItem
 import com.example.svecs.orderdetail.logic.fetchOrderDetailsByOrderId
 import com.example.svecs.payment.model.Receipt
+import com.example.svecs.promotion.model.Promotion
+import kotlinx.datetime.toKotlinLocalDate
+import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -194,7 +198,14 @@ fun ReceiptDetails(
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                                 Text(
-                                    text = "RM ${String.format("%.2f", item.price * item.quantity)}",
+                                    text = "RM ${String.format("%.2f",
+                                        calculateTotalPrice(item.price, item.quantity, if(item.discountPercentage != null) Promotion(
+                                            productId = item.productId,
+                                            discountPercentage = item.discountPercentage,
+                                            startDate = LocalDate.now().toKotlinLocalDate(),
+                                            endDate = LocalDate.now().toKotlinLocalDate()
+                                        ) else null)    // Promotion is null since the price is already discounted
+                                    )}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
